@@ -11,7 +11,7 @@ import Testing
 ///
 /// Written the same way as ``ServiceDetailsTests`` and for the same reason: everything goes through
 /// the **real** generated client, so what's under test is the decoder the app runs, including the
-/// spec patches `Scripts/relax-nullable.py` and `Scripts/widen-enums.py` apply at generation time. A
+/// spec patches `render-openapi/Scripts/relax-nullable.py` and `render-openapi/Scripts/widen-enums.py` apply at generation time. A
 /// hand-rolled decoder would pass whatever the spec says and tell us nothing.
 ///
 /// Each payload below is a real response, trimmed. All three mismatches shipped as the same symptom —

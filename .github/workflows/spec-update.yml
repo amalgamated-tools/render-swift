@@ -1,14 +1,15 @@
 name: Spec update
 
-# Render publishes its OpenAPI spec unversioned and changes it without notice. Every day this
-# regenerates the client from the live spec and, if anything changed, opens (or refreshes) a pull
-# request on the spec-update branch.
+# The patched spec comes from amalgamated-tools/render-openapi, which re-vendors Render's spec daily
+# and publishes a release when it changes. Every day this checks for a release newer than the one
+# pinned in render-openapi.version and, if there is one, regenerates the client from it and opens
+# (or refreshes) a pull request on the spec-update branch.
 #
 # A PR opened with GITHUB_TOKEN doesn't trigger CI, so this job runs the tests itself and reports
 # the result in the PR body.
 on:
   schedule:
-    - cron: '0 13 * * *' # daily, 13:00 UTC
+    - cron: '0 14 * * *' # daily, 14:00 UTC: two hours after render-openapi's update
   workflow_dispatch:
 
 permissions:
@@ -30,22 +31,33 @@ defaults:
 
 jobs:
   update:
-    name: Regenerate from the live spec
+    name: Regenerate from the latest render-openapi release
     runs-on: macos-26
     steps:
       - uses: actions/checkout@v5
 
+      - name: Find the latest release
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pinned=$(tr -d '[:space:]' < render-openapi.version)
+          latest=$(gh release view -R amalgamated-tools/render-openapi --json tagName -q .tagName)
+          echo "pinned=$pinned" >> "$GITHUB_OUTPUT"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+
       - name: Regenerate
+        if: steps.release.outputs.latest != steps.release.outputs.pinned
         run: |
           cp openapi.json "$RUNNER_TEMP/old-openapi.json"
-          Scripts/generate-api.sh
+          Scripts/generate-api.sh "${{ steps.release.outputs.latest }}"
 
       - name: Check for changes
         id: diff
         run: |
           if git diff --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "No changes: the committed spec matches upstream." >> "$GITHUB_STEP_SUMMARY"
+            echo "No changes: render-openapi ${{ steps.release.outputs.pinned }} is the latest release." >> "$GITHUB_STEP_SUMMARY"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
@@ -61,11 +73,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TEST_OUTCOME: ${{ steps.test.outcome }}
+          PINNED: ${{ steps.release.outputs.pinned }}
+          LATEST: ${{ steps.release.outputs.latest }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
           git checkout -B "$BRANCH"
-          git add -A && git commit -qm "Regenerate from the live Render spec"
+          git add -A && git commit -qm "Regenerate from render-openapi $LATEST"
           git push -f origin "$BRANCH"
 
           if [ "$TEST_OUTCOME" = success ]; then
@@ -74,7 +88,7 @@ jobs:
             result="**Failed.** See the [workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
           fi
           {
-            echo "Render's live OpenAPI spec differs from the committed copy. This regenerates the client from it."
+            echo "Regenerates the client from [render-openapi $LATEST](https://github.com/amalgamated-tools/render-openapi/releases/tag/$LATEST), up from $PINNED."
             echo
             Scripts/spec-changes.sh "$RUNNER_TEMP/old-openapi.json" openapi.json
             echo
@@ -95,5 +109,5 @@ jobs:
             gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/body.md"
           else
             gh pr create --base main --head "$BRANCH" \
-              --title "Regenerate from the live Render spec" --body-file "$RUNNER_TEMP/body.md"
+              --title "Regenerate from render-openapi $LATEST" --body-file "$RUNNER_TEMP/body.md"
           fi

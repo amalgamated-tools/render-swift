@@ -100,7 +100,7 @@ struct MetricsTests {
         // `60`, not `60.0`. The spec types resolution as `number`, which made the generated parameter
         // a Double — and Render rejects the decimal outright:
         // "could not parse input 60.0 for field resolutionSeconds". Every chart in the app 400'd until
-        // Scripts/number-params.py retyped it as an integer, so this assertion is that patch's guard.
+        // render-openapi/Scripts/number-params.py retyped it as an integer, so this assertion is that patch's guard.
         #expect(path.contains("resolutionSeconds=60"))
         #expect(!path.contains("resolutionSeconds=60.0"))
         #expect(path.contains("startTime="))
@@ -132,7 +132,7 @@ struct MetricsTests {
         let path = try #require(transport.requests.first?.path)
         #expect(path.hasPrefix("/metrics/http-latency?"))
         // Not `quantile=0.949999988079071`, which is what the spec's `format: float` produced before
-        // Scripts/number-params.py — Render picks a pre-computed quantile series off this value, so the
+        // render-openapi/Scripts/number-params.py — Render picks a pre-computed quantile series off this value, so the
         // literal ought to survive the round trip. (The live pass found Render tolerant of the widened
         // value, returning identical points for both, so this is correctness rather than a fix for a
         // broken feature.)

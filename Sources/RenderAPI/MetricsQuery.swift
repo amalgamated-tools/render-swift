@@ -20,7 +20,7 @@ public struct MetricsQuery: Sendable, Hashable {
     /// An `Int`, not a `Double`, because Render parses this as an integer and rejects a decimal
     /// outright — `resolutionSeconds=60.0` comes back as
     /// `could not parse input 60.0 for field resolutionSeconds`. The spec says `number`; see
-    /// `Scripts/number-params.py`.
+    /// `render-openapi/Scripts/number-params.py`.
     ///
     /// Clamped to Render's documented floor of 30 on the way in, rather than passed through: the
     /// floor is an API constraint, and a coarser chart is a better outcome than a 400 from a range
@@ -105,7 +105,7 @@ public enum MetricKind: Sendable, Hashable {
     case replicationLag
     /// Task runs that finished in each bucket, one series per outcome in the `taskState` label
     /// (`succeeded`, `failed`). The resource is a *workflow* ID, and the counts include its flow
-    /// runs: a task ID returns zeros, whatever the spec says. See `Scripts/metrics-quirks.py`.
+    /// runs: a task ID returns zeros, whatever the spec says. See `render-openapi/Scripts/metrics-quirks.py`.
     case taskRunsCompleted
 
     public enum HTTPRequestGrouping: String, Sendable, Hashable, CaseIterable {
@@ -226,7 +226,7 @@ extension RenderClient {
                     startTime: start, endTime: end, resolutionSeconds: resolution,
                     resource: resource, host: query.host, path: query.path,
                     // A Double, not the Float the spec's `format: float` would give — see
-                    // Scripts/number-params.py. As a Float this went on the wire as 0.949999988079071
+                    // render-openapi/Scripts/number-params.py. As a Float this went on the wire as 0.949999988079071
                     // instead of 0.95. (Render turned out to accept both; this is the honest spelling.)
                     quantile: quantile
                 )).ok.body.json
@@ -265,7 +265,7 @@ extension RenderClient {
             )
         case .bandwidthSources:
             // Like /metrics/bandwidth, no resolutionSeconds. The response shape is corrected by
-            // Scripts/metrics-quirks.py — the spec describes one Render doesn't send.
+            // render-openapi/Scripts/metrics-quirks.py — the spec describes one Render doesn't send.
             return MetricSeries.from(
                 try await api.getBandwidthSources(query: .init(
                     startTime: start, endTime: end, resource: resource
@@ -279,7 +279,7 @@ extension RenderClient {
             )
         case .taskRunsCompleted:
             // SUM is the only method Render accepts here, and it rejects a request without one;
-            // the spec omits the parameter, so Scripts/metrics-quirks.py adds it as required.
+            // the spec omits the parameter, so render-openapi/Scripts/metrics-quirks.py adds it as required.
             return MetricSeries.from(
                 try await api.getTaskRunsCompleted(query: .init(
                     startTime: start, endTime: end, resolutionSeconds: resolution,
