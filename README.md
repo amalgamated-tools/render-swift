@@ -84,8 +84,8 @@ Scripts/generate-api.sh
 swift test
 ```
 
-A scheduled workflow runs the generator every Monday and fails if the result differs from what's
-committed.
+A scheduled workflow regenerates from the live spec every day and, if anything changed, opens a
+pull request with the new operations listed and the test results.
 
 ## Testing your own code
 
