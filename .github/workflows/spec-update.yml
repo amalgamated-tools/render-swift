@@ -1,0 +1,99 @@
+name: Spec update
+
+# Render publishes its OpenAPI spec unversioned and changes it without notice. Every day this
+# regenerates the client from the live spec and, if anything changed, opens (or refreshes) a pull
+# request on the spec-update branch.
+#
+# A PR opened with GITHUB_TOKEN doesn't trigger CI, so this job runs the tests itself and reports
+# the result in the PR body.
+on:
+  schedule:
+    - cron: '0 13 * * *' # daily, 13:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: spec-update
+  cancel-in-progress: false
+
+env:
+  BRANCH: spec-update
+
+# Explicit `bash` adds pipefail; the default macOS shell is `bash -e`, under which
+# `swift test | tee` would report tee's status and a test failure would read as a pass.
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  update:
+    name: Regenerate from the live spec
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Regenerate
+        run: |
+          cp openapi.json "$RUNNER_TEMP/old-openapi.json"
+          Scripts/generate-api.sh
+
+      - name: Check for changes
+        id: diff
+        run: |
+          if git diff --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No changes: the committed spec matches upstream." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Test
+        id: test
+        if: steps.diff.outputs.changed == 'true'
+        continue-on-error: true
+        run: swift test 2>&1 | tee "$RUNNER_TEMP/test.log"
+
+      - name: Open or update the pull request
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TEST_OUTCOME: ${{ steps.test.outcome }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add -A && git commit -qm "Regenerate from the live Render spec"
+          git push -f origin "$BRANCH"
+
+          if [ "$TEST_OUTCOME" = success ]; then
+            result="Passed: $(grep -E 'Test run with' "$RUNNER_TEMP/test.log" | tail -1 || true)"
+          else
+            result="**Failed.** See the [workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          fi
+          {
+            echo "Render's live OpenAPI spec differs from the committed copy. This regenerates the client from it."
+            echo
+            Scripts/spec-changes.sh "$RUNNER_TEMP/old-openapi.json" openapi.json
+            echo
+            echo "### Files"
+            echo
+            echo '```'
+            git diff --stat HEAD~1
+            echo '```'
+            echo
+            echo "### Tests"
+            echo
+            echo "$result"
+            echo
+            echo "CI doesn't run on PRs opened by this workflow; the result above is from \`swift test\` in the same job."
+          } > "$RUNNER_TEMP/body.md"
+
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number -q '.[0].number')" ]; then
+            gh pr edit "$BRANCH" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head "$BRANCH" \
+              --title "Regenerate from the live Render spec" --body-file "$RUNNER_TEMP/body.md"
+          fi
