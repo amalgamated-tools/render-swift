@@ -2,7 +2,8 @@
 
 A Swift client for the [Render public API](https://api-docs.render.com).
 
-> **Unofficial.** This project is not made, endorsed or supported by Render.
+> **Unofficial.** This project is not made, endorsed or supported by Render. For Render's official
+> SDKs (currently TypeScript and Python), see [render-oss/sdk](https://github.com/render-oss/sdk).
 
 The client is generated from Render's OpenAPI spec with
 [swift-openapi-generator](https://github.com/apple/swift-openapi-generator). It covers every
