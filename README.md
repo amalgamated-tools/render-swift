@@ -72,21 +72,23 @@ Failed requests throw `RenderError`, after any retries.
 
 ## How the client is generated
 
-Render's spec doesn't always match what the live API sends. `Scripts/generate-api.sh` downloads
-the current spec and runs it through the Python scripts in `Scripts/`, each of which corrects one
-known mismatch, before generating the Swift code. The patched spec (`openapi.json`) and the
-generated code (`Sources/RenderAPI/Generated`) are both committed, so an upstream change shows up
-as a reviewable diff.
+Render's spec doesn't always match what the live API sends. The fixes live in
+[render-openapi](https://github.com/amalgamated-tools/render-openapi), which patches the spec and
+publishes it as dated releases shared by every SDK. This repo pins one release in
+`render-openapi.version`. `Scripts/generate-api.sh` downloads that release's `openapi.json` and
+generates the Swift code from it. The spec and the generated code (`Sources/RenderAPI/Generated`)
+are both committed, so an update shows up as a reviewable diff.
 
-To regenerate:
+To regenerate, from the pinned release or from a newer one:
 
 ```sh
-Scripts/generate-api.sh
+Scripts/generate-api.sh             # pinned release
+Scripts/generate-api.sh 2026.12.20  # a specific release; updates the pin
 swift test
 ```
 
-A scheduled workflow regenerates from the live spec every day and, if anything changed, opens a
-pull request with the new operations listed and the test results.
+A scheduled workflow checks for a newer render-openapi release every day and, if there is one,
+opens a pull request with the new operations listed and the test results.
 
 ## Testing your own code
 

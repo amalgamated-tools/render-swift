@@ -9,7 +9,7 @@ import Testing
 /// Fixture tests for the undiscriminated `service.serviceDetails` union — the highest-risk decode in
 /// the app. Every case goes through the **real** generated client (only the transport is stubbed) so
 /// the assertions cover the generator's actual first-match decoder and the `oneOf` ordering baked in
-/// by `Scripts/order-oneof.py`, not a hand-rolled approximation of either.
+/// by `render-openapi/Scripts/order-oneof.py`, not a hand-rolled approximation of either.
 @Suite("Service details")
 struct ServiceDetailsTests {
     // MARK: - Fixtures
@@ -124,7 +124,7 @@ struct ServiceDetailsTests {
         #expect(details.commands?.isDocker == true)
         #expect(details.commands?.dockerfilePath == "./Dockerfile")
         // `openPorts: null` for a required field is a known spec-vs-reality mismatch, relaxed by
-        // Scripts/relax-nullable.py; it must decode to empty rather than fail the whole response.
+        // render-openapi/Scripts/relax-nullable.py; it must decode to empty rather than fail the whole response.
         #expect(details.openPorts.isEmpty)
     }
 
@@ -164,7 +164,7 @@ struct ServiceDetailsTests {
 
     // MARK: - The case the ordering patch exists for
 
-    /// The reason `Scripts/order-oneof.py` exists. `backgroundWorkerDetails`' required set is a
+    /// The reason `render-openapi/Scripts/order-oneof.py` exists. `backgroundWorkerDetails`' required set is a
     /// strict subset of a cron job payload that carries `numInstances`, and unknown keys (`schedule`)
     /// are ignored — so with the spec's original member order this decodes as a background worker and
     /// the cron schedule vanishes. Don't relax this test: it is the regression guard on the patch.

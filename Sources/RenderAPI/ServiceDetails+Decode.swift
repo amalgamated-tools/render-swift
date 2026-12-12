@@ -9,7 +9,7 @@ import Foundation
 /// order and keeping the first that succeeds. Two independent problems follow, and this type is the
 /// second half of the fix:
 ///
-/// 1. **Ordering** decides correctness. Fixed upstream of the generator by `Scripts/order-oneof.py`,
+/// 1. **Ordering** decides correctness. Fixed upstream of the generator by `render-openapi/Scripts/order-oneof.py`,
 ///    which moves `cronJobDetails` ahead of `backgroundWorkerDetails` — otherwise a cron job
 ///    response carrying `numInstances` satisfies every background-worker requirement and every cron
 ///    job silently decodes as a worker.

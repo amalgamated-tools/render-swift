@@ -4,7 +4,7 @@ import Foundation
 ///
 /// Fetched rather than typed in, so a filter menu only lists values that exist: an instance that ran
 /// in the window, a host that served a request. The three lists come from three endpoints, each of
-/// which accepts different parameters than the spec says — see `Scripts/metrics-quirks.py`.
+/// which accepts different parameters than the spec says — see `render-openapi/Scripts/metrics-quirks.py`.
 public struct MetricFilterOptions: Sendable, Hashable {
     /// Instance IDs, for CPU and memory.
     public var instances: [String]
