@@ -2218,7 +2218,7 @@ public protocol APIProtocol: Sendable {
     func listSandboxGroups(_ input: Operations.ListSandboxGroups.Input) async throws -> Operations.ListSandboxGroups.Output
     /// Create sandbox group
     ///
-    /// Create a sandbox group. The first group in a workspace becomes its default.
+    /// Create a sandbox group. The first group created outside an environment becomes the workspace's default.
     ///
     /// - Remark: HTTP `POST /sandbox-groups`.
     /// - Remark: Generated from `#/paths//sandbox-groups/post(create-sandbox-group)`.
@@ -2230,6 +2230,34 @@ public protocol APIProtocol: Sendable {
     /// - Remark: HTTP `GET /sandboxes/{sandboxId}`.
     /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/get(retrieve-sandbox)`.
     func retrieveSandbox(_ input: Operations.RetrieveSandbox.Input) async throws -> Operations.RetrieveSandbox.Output
+    /// List exposed sandbox ports
+    ///
+    /// List configured public ports and their HTTPS URLs. Returns an empty array if no ports are exposed.
+    ///
+    /// - Remark: HTTP `GET /sandboxes/{sandboxId}/ports`.
+    /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/get(list-sandbox-ports)`.
+    func listSandboxPorts(_ input: Operations.ListSandboxPorts.Input) async throws -> Operations.ListSandboxPorts.Output
+    /// Retrieve an exposed sandbox port
+    ///
+    /// Return the configured HTTPS URL without changing exposure or checking application readiness.
+    ///
+    /// - Remark: HTTP `GET /sandboxes/{sandboxId}/ports/{port}`.
+    /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/get(retrieve-sandbox-port)`.
+    func retrieveSandboxPort(_ input: Operations.RetrieveSandboxPort.Input) async throws -> Operations.RetrieveSandboxPort.Output
+    /// Expose a sandbox port
+    ///
+    /// Expose a port publicly. Works while the sandbox is creating, running, resuming, suspending or suspended; a sandbox without a running VM applies the port when it starts. Returns the same URL if already exposed. Changes propagate asynchronously. Render does not check application readiness.
+    ///
+    /// - Remark: HTTP `PUT /sandboxes/{sandboxId}/ports/{port}`.
+    /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/put(expose-sandbox-port)`.
+    func exposeSandboxPort(_ input: Operations.ExposeSandboxPort.Input) async throws -> Operations.ExposeSandboxPort.Output
+    /// Hide a sandbox port
+    ///
+    /// Hide a configured port without waking a suspended sandbox. Ports are hidden by default. Works in any status but errored. Succeeds if the port is already closed. While the sandbox has a running VM, returns only after routing to the port is revoked and its open connections, including WebSockets and streaming responses, are disconnected. If that can't be confirmed, the port stays closed and the request fails with a 503; retrying confirms again.
+    ///
+    /// - Remark: HTTP `DELETE /sandboxes/{sandboxId}/ports/{port}`.
+    /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/delete(hide-sandbox-port)`.
+    func hideSandboxPort(_ input: Operations.HideSandboxPort.Input) async throws -> Operations.HideSandboxPort.Output
     /// List executions
     ///
     /// List execution records for the sandbox, ordered by start time, newest first.
@@ -6774,7 +6802,7 @@ extension APIProtocol {
     }
     /// Create sandbox group
     ///
-    /// Create a sandbox group. The first group in a workspace becomes its default.
+    /// Create a sandbox group. The first group created outside an environment becomes the workspace's default.
     ///
     /// - Remark: HTTP `POST /sandbox-groups`.
     /// - Remark: Generated from `#/paths//sandbox-groups/post(create-sandbox-group)`.
@@ -6799,6 +6827,74 @@ extension APIProtocol {
         headers: Operations.RetrieveSandbox.Input.Headers = .init()
     ) async throws -> Operations.RetrieveSandbox.Output {
         try await retrieveSandbox(Operations.RetrieveSandbox.Input(
+            path: path,
+            query: query,
+            headers: headers
+        ))
+    }
+    /// List exposed sandbox ports
+    ///
+    /// List configured public ports and their HTTPS URLs. Returns an empty array if no ports are exposed.
+    ///
+    /// - Remark: HTTP `GET /sandboxes/{sandboxId}/ports`.
+    /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/get(list-sandbox-ports)`.
+    public func listSandboxPorts(
+        path: Operations.ListSandboxPorts.Input.Path,
+        query: Operations.ListSandboxPorts.Input.Query = .init(),
+        headers: Operations.ListSandboxPorts.Input.Headers = .init()
+    ) async throws -> Operations.ListSandboxPorts.Output {
+        try await listSandboxPorts(Operations.ListSandboxPorts.Input(
+            path: path,
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Retrieve an exposed sandbox port
+    ///
+    /// Return the configured HTTPS URL without changing exposure or checking application readiness.
+    ///
+    /// - Remark: HTTP `GET /sandboxes/{sandboxId}/ports/{port}`.
+    /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/get(retrieve-sandbox-port)`.
+    public func retrieveSandboxPort(
+        path: Operations.RetrieveSandboxPort.Input.Path,
+        query: Operations.RetrieveSandboxPort.Input.Query = .init(),
+        headers: Operations.RetrieveSandboxPort.Input.Headers = .init()
+    ) async throws -> Operations.RetrieveSandboxPort.Output {
+        try await retrieveSandboxPort(Operations.RetrieveSandboxPort.Input(
+            path: path,
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Expose a sandbox port
+    ///
+    /// Expose a port publicly. Works while the sandbox is creating, running, resuming, suspending or suspended; a sandbox without a running VM applies the port when it starts. Returns the same URL if already exposed. Changes propagate asynchronously. Render does not check application readiness.
+    ///
+    /// - Remark: HTTP `PUT /sandboxes/{sandboxId}/ports/{port}`.
+    /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/put(expose-sandbox-port)`.
+    public func exposeSandboxPort(
+        path: Operations.ExposeSandboxPort.Input.Path,
+        query: Operations.ExposeSandboxPort.Input.Query = .init(),
+        headers: Operations.ExposeSandboxPort.Input.Headers = .init()
+    ) async throws -> Operations.ExposeSandboxPort.Output {
+        try await exposeSandboxPort(Operations.ExposeSandboxPort.Input(
+            path: path,
+            query: query,
+            headers: headers
+        ))
+    }
+    /// Hide a sandbox port
+    ///
+    /// Hide a configured port without waking a suspended sandbox. Ports are hidden by default. Works in any status but errored. Succeeds if the port is already closed. While the sandbox has a running VM, returns only after routing to the port is revoked and its open connections, including WebSockets and streaming responses, are disconnected. If that can't be confirmed, the port stays closed and the request fails with a 503; retrying confirms again.
+    ///
+    /// - Remark: HTTP `DELETE /sandboxes/{sandboxId}/ports/{port}`.
+    /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/delete(hide-sandbox-port)`.
+    public func hideSandboxPort(
+        path: Operations.HideSandboxPort.Input.Path,
+        query: Operations.HideSandboxPort.Input.Query = .init(),
+        headers: Operations.HideSandboxPort.Input.Headers = .init()
+    ) async throws -> Operations.HideSandboxPort.Output {
+        try await hideSandboxPort(Operations.HideSandboxPort.Input(
             path: path,
             query: query,
             headers: headers
@@ -7975,6 +8071,29 @@ public enum Components {
             }
             public enum CodingKeys: String, CodingKey {
                 case task
+                case cursor
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/envGroupWithCursor`.
+        public struct EnvGroupWithCursor: Codable, Hashable, Sendable {
+            /// - Remark: Generated from `#/components/schemas/envGroupWithCursor/envGroup`.
+            public var envGroup: Components.Schemas.EnvGroupMeta
+            /// - Remark: Generated from `#/components/schemas/envGroupWithCursor/cursor`.
+            public var cursor: Components.Schemas.Cursor
+            /// Creates a new `EnvGroupWithCursor`.
+            ///
+            /// - Parameters:
+            ///   - envGroup:
+            ///   - cursor:
+            public init(
+                envGroup: Components.Schemas.EnvGroupMeta,
+                cursor: Components.Schemas.Cursor
+            ) {
+                self.envGroup = envGroup
+                self.cursor = cursor
+            }
+            public enum CodingKeys: String, CodingKey {
+                case envGroup
                 case cursor
             }
         }
@@ -12398,12 +12517,18 @@ public enum Components {
             case sandboxGroupSuspended = "sandbox_group_suspended"
             case sandboxGroupLimitReached = "sandbox_group_limit_reached"
             case defaultSandboxGroupNotDeletable = "default_sandbox_group_not_deletable"
+            case defaultSandboxGroupNotAllowedInEnvironment = "default_sandbox_group_not_allowed_in_environment"
             case invalidSandboxPlan = "invalid_sandbox_plan"
             case invalidTimeoutSeconds = "invalid_timeout_seconds"
             case invalidIdleTimeoutSeconds = "invalid_idle_timeout_seconds"
             case buildSourceRegionMismatch = "build_source_region_mismatch"
             case imageInUse = "image_in_use"
             case repoInUse = "repo_in_use"
+            case invalidPort = "invalid_port"
+            case sandboxIngressNotFound = "sandbox_ingress_not_found"
+            case portNotExposed = "port_not_exposed"
+            case portLimitExceeded = "port_limit_exceeded"
+            case portRoutingUnavailable = "port_routing_unavailable"
         }
         /// This field has been deprecated. previews.generation should be used in its place.
         ///
@@ -15164,6 +15289,7 @@ public enum Components {
             case _16 = "16"
             case _17 = "17"
             case _18 = "18"
+            case _19 = "19"
             case _10 = "10"
         }
         /// - Remark: Generated from `#/components/schemas/databaseRole`.
@@ -16363,6 +16489,37 @@ public enum Components {
                     case zeroDowntimeRedeployStarted = "zero_downtime_redeploy_started"
                     case autoDeployDisabled = "auto_deploy_disabled"
                     case autoDeployEnabled = "auto_deploy_enabled"
+                    case edgeCacheEnabled = "edge_cache_enabled"
+                    case edgeCacheDisabled = "edge_cache_disabled"
+                    case edgeCachePurged = "edge_cache_purged"
+                    case workflowVersionEnded = "workflow_version_ended"
+                    case postgresAvailable = "postgres_available"
+                    case postgresBackupCompleted = "postgres_backup_completed"
+                    case postgresBackupFailed = "postgres_backup_failed"
+                    case postgresBackupStarted = "postgres_backup_started"
+                    case postgresClusterLeaderChanged = "postgres_cluster_leader_changed"
+                    case postgresConnectionPoolChanged = "postgres_connection_pool_changed"
+                    case postgresConnectionPoolEnabledChanged = "postgres_connection_pool_enabled_changed"
+                    case postgresCreated = "postgres_created"
+                    case postgresDiskSizeChanged = "postgres_disk_size_changed"
+                    case postgresDiskAutoscalingEnabledChanged = "postgres_disk_autoscaling_enabled_changed"
+                    case postgresHaStatusChanged = "postgres_ha_status_changed"
+                    case postgresRestarted = "postgres_restarted"
+                    case postgresUnavailable = "postgres_unavailable"
+                    case postgresUpgradeFailed = "postgres_upgrade_failed"
+                    case postgresUpgradeStarted = "postgres_upgrade_started"
+                    case postgresUpgradeSucceeded = "postgres_upgrade_succeeded"
+                    case postgresRestoreFailed = "postgres_restore_failed"
+                    case postgresRestoreSucceeded = "postgres_restore_succeeded"
+                    case postgresReadReplicasChanged = "postgres_read_replicas_changed"
+                    case postgresPitrCheckpointStarted = "postgres_pitr_checkpoint_started"
+                    case postgresPitrCheckpointFailed = "postgres_pitr_checkpoint_failed"
+                    case postgresPitrCheckpointCompleted = "postgres_pitr_checkpoint_completed"
+                    case postgresReadReplicaStale = "postgres_read_replica_stale"
+                    case postgresWalArchiveFailed = "postgres_wal_archive_failed"
+                    case keyValueAvailable = "key_value_available"
+                    case keyValueConfigRestart = "key_value_config_restart"
+                    case keyValueUnhealthy = "key_value_unhealthy"
                 }
                 /// - Remark: Generated from `#/components/schemas/serviceEventWithCursor/event/type`.
                 public var _type: Components.Schemas.ServiceEventWithCursor.EventPayload._TypePayload
@@ -17094,29 +17251,6 @@ public enum Components {
                 case cursor
             }
         }
-        /// - Remark: Generated from `#/components/schemas/envGroupWithCursor`.
-        public struct EnvGroupWithCursor: Codable, Hashable, Sendable {
-            /// - Remark: Generated from `#/components/schemas/envGroupWithCursor/envGroup`.
-            public var envGroup: Components.Schemas.EnvGroupMeta
-            /// - Remark: Generated from `#/components/schemas/envGroupWithCursor/cursor`.
-            public var cursor: Components.Schemas.Cursor
-            /// Creates a new `EnvGroupWithCursor`.
-            ///
-            /// - Parameters:
-            ///   - envGroup:
-            ///   - cursor:
-            public init(
-                envGroup: Components.Schemas.EnvGroupMeta,
-                cursor: Components.Schemas.Cursor
-            ) {
-                self.envGroup = envGroup
-                self.cursor = cursor
-            }
-            public enum CodingKeys: String, CodingKey {
-                case envGroup
-                case cursor
-            }
-        }
     }
     /// Types generated from the `#/components/parameters` section of the OpenAPI document.
     public enum Parameters {
@@ -17309,6 +17443,37 @@ public enum Components {
             case zeroDowntimeRedeployStarted = "zero_downtime_redeploy_started"
             case autoDeployDisabled = "auto_deploy_disabled"
             case autoDeployEnabled = "auto_deploy_enabled"
+            case edgeCacheEnabled = "edge_cache_enabled"
+            case edgeCacheDisabled = "edge_cache_disabled"
+            case edgeCachePurged = "edge_cache_purged"
+            case workflowVersionEnded = "workflow_version_ended"
+            case postgresAvailable = "postgres_available"
+            case postgresBackupCompleted = "postgres_backup_completed"
+            case postgresBackupFailed = "postgres_backup_failed"
+            case postgresBackupStarted = "postgres_backup_started"
+            case postgresClusterLeaderChanged = "postgres_cluster_leader_changed"
+            case postgresConnectionPoolChanged = "postgres_connection_pool_changed"
+            case postgresConnectionPoolEnabledChanged = "postgres_connection_pool_enabled_changed"
+            case postgresCreated = "postgres_created"
+            case postgresDiskSizeChanged = "postgres_disk_size_changed"
+            case postgresDiskAutoscalingEnabledChanged = "postgres_disk_autoscaling_enabled_changed"
+            case postgresHaStatusChanged = "postgres_ha_status_changed"
+            case postgresRestarted = "postgres_restarted"
+            case postgresUnavailable = "postgres_unavailable"
+            case postgresUpgradeFailed = "postgres_upgrade_failed"
+            case postgresUpgradeStarted = "postgres_upgrade_started"
+            case postgresUpgradeSucceeded = "postgres_upgrade_succeeded"
+            case postgresRestoreFailed = "postgres_restore_failed"
+            case postgresRestoreSucceeded = "postgres_restore_succeeded"
+            case postgresReadReplicasChanged = "postgres_read_replicas_changed"
+            case postgresPitrCheckpointStarted = "postgres_pitr_checkpoint_started"
+            case postgresPitrCheckpointFailed = "postgres_pitr_checkpoint_failed"
+            case postgresPitrCheckpointCompleted = "postgres_pitr_checkpoint_completed"
+            case postgresReadReplicaStale = "postgres_read_replica_stale"
+            case postgresWalArchiveFailed = "postgres_wal_archive_failed"
+            case keyValueAvailable = "key_value_available"
+            case keyValueConfigRestart = "key_value_config_restart"
+            case keyValueUnhealthy = "key_value_unhealthy"
         }
     }
     /// Types generated from the `#/components/requestBodies` section of the OpenAPI document.
@@ -18163,12 +18328,12 @@ public enum Components {
             /// - Remark: Generated from `#/components/responses/LogsValues200Response/content`.
             @frozen public enum Body: Sendable, Hashable {
                 /// - Remark: Generated from `#/components/responses/LogsValues200Response/content/application\/json`.
-                case json([Swift.String])
+                case json([Swift.String]?)
                 /// The associated value of the enum case if `self` is `.json`.
                 ///
                 /// - Throws: An error if `self` is not `.json`.
                 /// - SeeAlso: `.json`.
-                public var json: [Swift.String] {
+                public var json: [Swift.String]? {
                     get throws {
                         switch self {
                         case let .json(body):
@@ -24856,6 +25021,57 @@ public enum Operations {
             }
         }
         @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/disks/{diskId}/snapshots/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/disks/{diskId}/snapshots/GET/responses/200/content/application\/json`.
+                    case json([Components.Schemas.DiskSnapshot])
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: [Components.Schemas.DiskSnapshot] {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.ListSnapshots.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.ListSnapshots.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// OK
+            ///
+            /// - Remark: Generated from `#/paths//disks/{diskId}/snapshots/get(list-snapshots)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ListSnapshots.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.ListSnapshots.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// The request could not be understood by the server.
             ///
             /// - Remark: Generated from `#/paths//disks/{diskId}/snapshots/get(list-snapshots)/responses/400`.
@@ -25061,57 +25277,6 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "serviceUnavailable",
-                            response: self
-                        )
-                    }
-                }
-            }
-            public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/disks/{diskId}/snapshots/GET/responses/200/content`.
-                @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/disks/{diskId}/snapshots/GET/responses/200/content/application\/json`.
-                    case json([Components.Schemas.DiskSnapshot])
-                    /// The associated value of the enum case if `self` is `.json`.
-                    ///
-                    /// - Throws: An error if `self` is not `.json`.
-                    /// - SeeAlso: `.json`.
-                    public var json: [Components.Schemas.DiskSnapshot] {
-                        get throws {
-                            switch self {
-                            case let .json(body):
-                                return body
-                            }
-                        }
-                    }
-                }
-                /// Received HTTP response body
-                public var body: Operations.ListSnapshots.Output.Ok.Body
-                /// Creates a new `Ok`.
-                ///
-                /// - Parameters:
-                ///   - body: Received HTTP response body
-                public init(body: Operations.ListSnapshots.Output.Ok.Body) {
-                    self.body = body
-                }
-            }
-            /// OK
-            ///
-            /// - Remark: Generated from `#/paths//disks/{diskId}/snapshots/get(list-snapshots)/responses/200`.
-            ///
-            /// HTTP response code: `200 ok`.
-            case ok(Operations.ListSnapshots.Output.Ok)
-            /// The associated value of the enum case if `self` is `.ok`.
-            ///
-            /// - Throws: An error if `self` is not `.ok`.
-            /// - SeeAlso: `.ok`.
-            public var ok: Operations.ListSnapshots.Output.Ok {
-                get throws {
-                    switch self {
-                    case let .ok(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "ok",
                             response: self
                         )
                     }
@@ -38195,6 +38360,37 @@ public enum Operations {
                     case zeroDowntimeRedeployStarted = "zero_downtime_redeploy_started"
                     case autoDeployDisabled = "auto_deploy_disabled"
                     case autoDeployEnabled = "auto_deploy_enabled"
+                    case edgeCacheEnabled = "edge_cache_enabled"
+                    case edgeCacheDisabled = "edge_cache_disabled"
+                    case edgeCachePurged = "edge_cache_purged"
+                    case workflowVersionEnded = "workflow_version_ended"
+                    case postgresAvailable = "postgres_available"
+                    case postgresBackupCompleted = "postgres_backup_completed"
+                    case postgresBackupFailed = "postgres_backup_failed"
+                    case postgresBackupStarted = "postgres_backup_started"
+                    case postgresClusterLeaderChanged = "postgres_cluster_leader_changed"
+                    case postgresConnectionPoolChanged = "postgres_connection_pool_changed"
+                    case postgresConnectionPoolEnabledChanged = "postgres_connection_pool_enabled_changed"
+                    case postgresCreated = "postgres_created"
+                    case postgresDiskSizeChanged = "postgres_disk_size_changed"
+                    case postgresDiskAutoscalingEnabledChanged = "postgres_disk_autoscaling_enabled_changed"
+                    case postgresHaStatusChanged = "postgres_ha_status_changed"
+                    case postgresRestarted = "postgres_restarted"
+                    case postgresUnavailable = "postgres_unavailable"
+                    case postgresUpgradeFailed = "postgres_upgrade_failed"
+                    case postgresUpgradeStarted = "postgres_upgrade_started"
+                    case postgresUpgradeSucceeded = "postgres_upgrade_succeeded"
+                    case postgresRestoreFailed = "postgres_restore_failed"
+                    case postgresRestoreSucceeded = "postgres_restore_succeeded"
+                    case postgresReadReplicasChanged = "postgres_read_replicas_changed"
+                    case postgresPitrCheckpointStarted = "postgres_pitr_checkpoint_started"
+                    case postgresPitrCheckpointFailed = "postgres_pitr_checkpoint_failed"
+                    case postgresPitrCheckpointCompleted = "postgres_pitr_checkpoint_completed"
+                    case postgresReadReplicaStale = "postgres_read_replica_stale"
+                    case postgresWalArchiveFailed = "postgres_wal_archive_failed"
+                    case keyValueAvailable = "key_value_available"
+                    case keyValueConfigRestart = "key_value_config_restart"
+                    case keyValueUnhealthy = "key_value_unhealthy"
                 }
                 /// The type of event to filter to
                 ///
@@ -57414,7 +57610,9 @@ public enum Operations {
                     self.body = body
                 }
             }
-            /// A successful response
+            /// A successful response. Each time series has a `trafficSource` label
+            /// whose value is `total`, `http`, `websocket`, `nat` or `privatelink`.
+            ///
             ///
             /// - Remark: Generated from `#/paths//metrics/bandwidth-sources/get(get-bandwidth-sources)/responses/200`.
             ///
@@ -62225,12 +62423,12 @@ public enum Operations {
                 /// - Remark: Generated from `#/paths/metrics/filters/path/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/metrics/filters/path/GET/responses/200/content/application\/json`.
-                    case json([Swift.String])
+                    case json([Swift.String]?)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
                     /// - Throws: An error if `self` is not `.json`.
                     /// - SeeAlso: `.json`.
-                    public var json: [Swift.String] {
+                    public var json: [Swift.String]? {
                         get throws {
                             switch self {
                             case let .json(body):
@@ -77572,6 +77770,60 @@ public enum Operations {
                     }
                 }
             }
+            public struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/environments/{environmentId}/resources/POST/responses/409/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/environments/{environmentId}/resources/POST/responses/409/content/application\/json`.
+                    case json(Components.Schemas._Error)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas._Error {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.AddResourcesToEnvironment.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.AddResourcesToEnvironment.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// The current state of the resource conflicts with this request.
+            ///
+            /// - `default_sandbox_group_not_allowed_in_environment`: The resources include the workspace's default sandbox group, which can't be in an environment. Set another group as the default first.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//environments/{environmentId}/resources/post(add-resources-to-environment)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.AddResourcesToEnvironment.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            public var conflict: Operations.AddResourcesToEnvironment.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Rate limit has been surpassed.
             ///
             /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
@@ -86662,21 +86914,50 @@ public enum Operations {
                             ///
                             /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/builds/POST/responses/201/content/json/value2/skippedServices`.
                             public var skippedServices: Operations.TriggerBuildSourceBuild.Output.Created.Body.JsonPayload.Value2Payload.SkippedServicesPayload
+                            /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/builds/POST/responses/201/content/json/value2/QueuedServicesPayload`.
+                            public struct QueuedServicesPayloadPayload: Codable, Hashable, Sendable {
+                                /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/builds/POST/responses/201/content/json/value2/QueuedServicesPayload/serviceId`.
+                                public var serviceId: Swift.String
+                                /// Creates a new `QueuedServicesPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - serviceId:
+                                public init(serviceId: Swift.String) {
+                                    self.serviceId = serviceId
+                                }
+                                public enum CodingKeys: String, CodingKey {
+                                    case serviceId
+                                }
+                            }
+                            /// Services in `deploy.serviceScope` whose deploy waits in the service's queue behind a deploy in progress, because the workspace's overlapping deploy policy is Wait. The queued deploy starts when the one in progress ends.
+                            ///
+                            ///
+                            /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/builds/POST/responses/201/content/json/value2/queuedServices`.
+                            public typealias QueuedServicesPayload = [Operations.TriggerBuildSourceBuild.Output.Created.Body.JsonPayload.Value2Payload.QueuedServicesPayloadPayload]
+                            /// Services in `deploy.serviceScope` whose deploy waits in the service's queue behind a deploy in progress, because the workspace's overlapping deploy policy is Wait. The queued deploy starts when the one in progress ends.
+                            ///
+                            ///
+                            /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/builds/POST/responses/201/content/json/value2/queuedServices`.
+                            public var queuedServices: Operations.TriggerBuildSourceBuild.Output.Created.Body.JsonPayload.Value2Payload.QueuedServicesPayload?
                             /// Creates a new `Value2Payload`.
                             ///
                             /// - Parameters:
                             ///   - deploys: The deploys that the build started, one for each service.
                             ///   - skippedServices: Services in `deploy.serviceScope` that did not get a deploy, with the reason for each. The build still runs for the other services. For `autodeploy_only`, suspended services are not listed.
+                            ///   - queuedServices: Services in `deploy.serviceScope` whose deploy waits in the service's queue behind a deploy in progress, because the workspace's overlapping deploy policy is Wait. The queued deploy starts when the one in progress ends.
                             public init(
                                 deploys: Operations.TriggerBuildSourceBuild.Output.Created.Body.JsonPayload.Value2Payload.DeploysPayload,
-                                skippedServices: Operations.TriggerBuildSourceBuild.Output.Created.Body.JsonPayload.Value2Payload.SkippedServicesPayload
+                                skippedServices: Operations.TriggerBuildSourceBuild.Output.Created.Body.JsonPayload.Value2Payload.SkippedServicesPayload,
+                                queuedServices: Operations.TriggerBuildSourceBuild.Output.Created.Body.JsonPayload.Value2Payload.QueuedServicesPayload? = nil
                             ) {
                                 self.deploys = deploys
                                 self.skippedServices = skippedServices
+                                self.queuedServices = queuedServices
                             }
                             public enum CodingKeys: String, CodingKey {
                                 case deploys
                                 case skippedServices
+                                case queuedServices
                             }
                         }
                         /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/builds/POST/responses/201/content/json/value2`.
@@ -94268,12 +94549,12 @@ public enum Operations {
                 /// - Remark: Generated from `#/paths/workflows/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/workflows/GET/responses/200/content/application\/json`.
-                    case json([Components.Schemas.WorkflowWithCursor])
+                    case json([Components.Schemas.WorkflowWithCursor]?)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
                     /// - Throws: An error if `self` is not `.json`.
                     /// - SeeAlso: `.json`.
-                    public var json: [Components.Schemas.WorkflowWithCursor] {
+                    public var json: [Components.Schemas.WorkflowWithCursor]? {
                         get throws {
                             switch self {
                             case let .json(body):
@@ -96492,12 +96773,12 @@ public enum Operations {
                 /// - Remark: Generated from `#/paths/workflowversions/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/workflowversions/GET/responses/200/content/application\/json`.
-                    case json([Components.Schemas.WorkflowVersionWithCursor])
+                    case json([Components.Schemas.WorkflowVersionWithCursor]?)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
                     /// - Throws: An error if `self` is not `.json`.
                     /// - SeeAlso: `.json`.
-                    public var json: [Components.Schemas.WorkflowVersionWithCursor] {
+                    public var json: [Components.Schemas.WorkflowVersionWithCursor]? {
                         get throws {
                             switch self {
                             case let .json(body):
@@ -97478,12 +97759,12 @@ public enum Operations {
                 /// - Remark: Generated from `#/paths/tasks/GET/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
                     /// - Remark: Generated from `#/paths/tasks/GET/responses/200/content/application\/json`.
-                    case json([Components.Schemas.TaskWithCursor])
+                    case json([Components.Schemas.TaskWithCursor]?)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
                     /// - Throws: An error if `self` is not `.json`.
                     /// - SeeAlso: `.json`.
-                    public var json: [Components.Schemas.TaskWithCursor] {
+                    public var json: [Components.Schemas.TaskWithCursor]? {
                         get throws {
                             switch self {
                             case let .json(body):
@@ -102923,19 +103204,20 @@ public enum Operations {
                             ///
                             /// - Remark: Generated from `#/paths/flow-runs/{flowRunId}/steps/GET/responses/200/content/json/StepsPayload/stepKey`.
                             public var stepKey: Swift.String
-                            /// For inline steps, the function's name. For detached steps, the task's registered name. Omitted for sleep steps.
+                            /// The function, task or signal channel the step refers to. Omitted for steps that have none, such as sleeps.
                             ///
                             /// - Remark: Generated from `#/paths/flow-runs/{flowRunId}/steps/GET/responses/200/content/json/StepsPayload/name`.
                             public var name: Swift.String?
-                            /// The kind of step. `inline` runs a function inside the flow's process and retries in place. `detached` runs a registered task as its own task run. `sleep` is a durable sleep.
+                            /// The kind of step. `inline` runs a function inside the flow's process and retries in place. `detached` runs a registered task as its own task run. `sleep` is a durable sleep. `signal` waits for a signal sent to the flow run.
                             ///
                             /// - Remark: Generated from `#/paths/flow-runs/{flowRunId}/steps/GET/responses/200/content/json/StepsPayload/type`.
                             @frozen public enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
                                 case inline = "inline"
                                 case detached = "detached"
                                 case sleep = "sleep"
+                                case signal = "signal"
                             }
-                            /// The kind of step. `inline` runs a function inside the flow's process and retries in place. `detached` runs a registered task as its own task run. `sleep` is a durable sleep.
+                            /// The kind of step. `inline` runs a function inside the flow's process and retries in place. `detached` runs a registered task as its own task run. `sleep` is a durable sleep. `signal` waits for a signal sent to the flow run.
                             ///
                             /// - Remark: Generated from `#/paths/flow-runs/{flowRunId}/steps/GET/responses/200/content/json/StepsPayload/type`.
                             public var _type: Operations.ListFlowRunSteps.Output.Ok.Body.JsonPayload.StepsPayloadPayload._TypePayload
@@ -102968,8 +103250,8 @@ public enum Operations {
                             /// - Parameters:
                             ///   - seq: The step's position in the flow run. Steps are numbered densely in the order the flow started them.
                             ///   - stepKey: The SDK's key for the step.
-                            ///   - name: For inline steps, the function's name. For detached steps, the task's registered name. Omitted for sleep steps.
-                            ///   - _type: The kind of step. `inline` runs a function inside the flow's process and retries in place. `detached` runs a registered task as its own task run. `sleep` is a durable sleep.
+                            ///   - name: The function, task or signal channel the step refers to. Omitted for steps that have none, such as sleeps.
+                            ///   - _type: The kind of step. `inline` runs a function inside the flow's process and retries in place. `detached` runs a registered task as its own task run. `sleep` is a durable sleep. `signal` waits for a signal sent to the flow run.
                             ///   - status: `running` until the step records an outcome, then `succeeded` or `failed`.
                             ///   - startedAt:
                             ///   - completedAt:
@@ -103426,19 +103708,20 @@ public enum Operations {
                         ///
                         /// - Remark: Generated from `#/paths/flow-runs/{flowRunId}/steps/{stepSeq}/GET/responses/200/content/json/stepKey`.
                         public var stepKey: Swift.String
-                        /// For inline steps, the function's name. For detached steps, the task's registered name. Omitted for sleep steps.
+                        /// The function, task or signal channel the step refers to. Omitted for steps that have none, such as sleeps.
                         ///
                         /// - Remark: Generated from `#/paths/flow-runs/{flowRunId}/steps/{stepSeq}/GET/responses/200/content/json/name`.
                         public var name: Swift.String?
-                        /// The kind of step. `inline` runs a function inside the flow's process and retries in place. `detached` runs a registered task as its own task run. `sleep` is a durable sleep.
+                        /// The kind of step. `inline` runs a function inside the flow's process and retries in place. `detached` runs a registered task as its own task run. `sleep` is a durable sleep. `signal` waits for a signal sent to the flow run.
                         ///
                         /// - Remark: Generated from `#/paths/flow-runs/{flowRunId}/steps/{stepSeq}/GET/responses/200/content/json/type`.
                         @frozen public enum _TypePayload: String, Codable, Hashable, Sendable, CaseIterable {
                             case inline = "inline"
                             case detached = "detached"
                             case sleep = "sleep"
+                            case signal = "signal"
                         }
-                        /// The kind of step. `inline` runs a function inside the flow's process and retries in place. `detached` runs a registered task as its own task run. `sleep` is a durable sleep.
+                        /// The kind of step. `inline` runs a function inside the flow's process and retries in place. `detached` runs a registered task as its own task run. `sleep` is a durable sleep. `signal` waits for a signal sent to the flow run.
                         ///
                         /// - Remark: Generated from `#/paths/flow-runs/{flowRunId}/steps/{stepSeq}/GET/responses/200/content/json/type`.
                         public var _type: Operations.GetFlowRunStep.Output.Ok.Body.JsonPayload._TypePayload
@@ -103484,8 +103767,8 @@ public enum Operations {
                         ///   - failedAttempts:
                         ///   - seq: The step's position in the flow run. Steps are numbered densely in the order the flow started them.
                         ///   - stepKey: The SDK's key for the step.
-                        ///   - name: For inline steps, the function's name. For detached steps, the task's registered name. Omitted for sleep steps.
-                        ///   - _type: The kind of step. `inline` runs a function inside the flow's process and retries in place. `detached` runs a registered task as its own task run. `sleep` is a durable sleep.
+                        ///   - name: The function, task or signal channel the step refers to. Omitted for steps that have none, such as sleeps.
+                        ///   - _type: The kind of step. `inline` runs a function inside the flow's process and retries in place. `detached` runs a registered task as its own task run. `sleep` is a durable sleep. `signal` waits for a signal sent to the flow run.
                         ///   - status: `running` until the step records an outcome, then `succeeded` or `failed`.
                         ///   - startedAt:
                         ///   - completedAt:
@@ -104683,6 +104966,64 @@ public enum Operations {
                     ///
                     /// - Remark: Generated from `#/paths/sandboxes/POST/requestBody/json/networkPolicy`.
                     public var networkPolicy: Operations.CreateSandbox.Input.Body.JsonPayload.NetworkPolicyPayload?
+                    /// A single port exposed through public HTTP/WebSocket ingress.
+                    ///
+                    /// - Remark: Generated from `#/paths/sandboxes/POST/requestBody/json/ExposedPortsPayload`.
+                    public struct ExposedPortsPayloadPayload: Codable, Hashable, Sendable {
+                        /// The transport protocol. Only TCP is supported.
+                        ///
+                        /// - Remark: Generated from `#/paths/sandboxes/POST/requestBody/json/ExposedPortsPayload/protocol`.
+                        @frozen public enum _ProtocolPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tcp = "tcp"
+                        }
+                        /// The transport protocol. Only TCP is supported.
+                        ///
+                        /// - Remark: Generated from `#/paths/sandboxes/POST/requestBody/json/ExposedPortsPayload/protocol`.
+                        public var _protocol: Operations.CreateSandbox.Input.Body.JsonPayload.ExposedPortsPayloadPayload._ProtocolPayload
+                        /// - Remark: Generated from `#/paths/sandboxes/POST/requestBody/json/ExposedPortsPayload/port`.
+                        public var port: Swift.Int
+                        /// Creates a new `ExposedPortsPayloadPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - _protocol: The transport protocol. Only TCP is supported.
+                        ///   - port:
+                        public init(
+                            _protocol: Operations.CreateSandbox.Input.Body.JsonPayload.ExposedPortsPayloadPayload._ProtocolPayload,
+                            port: Swift.Int
+                        ) {
+                            self._protocol = _protocol
+                            self.port = port
+                        }
+                        public enum CodingKeys: String, CodingKey {
+                            case _protocol = "protocol"
+                            case port
+                        }
+                        public init(from decoder: any Swift.Decoder) throws {
+                            let container = try decoder.container(keyedBy: CodingKeys.self)
+                            self._protocol = try container.decode(
+                                Operations.CreateSandbox.Input.Body.JsonPayload.ExposedPortsPayloadPayload._ProtocolPayload.self,
+                                forKey: ._protocol
+                            )
+                            self.port = try container.decode(
+                                Swift.Int.self,
+                                forKey: .port
+                            )
+                            try decoder.ensureNoAdditionalProperties(knownKeys: [
+                                "protocol",
+                                "port"
+                            ])
+                        }
+                    }
+                    /// Ports exposed through public HTTP/WebSocket ingress, not arbitrary TCP forwarding. Each port may appear once, and at most 10 ports may be exposed.
+                    ///
+                    ///
+                    /// - Remark: Generated from `#/paths/sandboxes/POST/requestBody/json/exposedPorts`.
+                    public typealias ExposedPortsPayload = [Operations.CreateSandbox.Input.Body.JsonPayload.ExposedPortsPayloadPayload]
+                    /// Ports exposed through public HTTP/WebSocket ingress, not arbitrary TCP forwarding. Each port may appear once, and at most 10 ports may be exposed.
+                    ///
+                    ///
+                    /// - Remark: Generated from `#/paths/sandboxes/POST/requestBody/json/exposedPorts`.
+                    public var exposedPorts: Operations.CreateSandbox.Input.Body.JsonPayload.ExposedPortsPayload?
                     /// The compute plan for the sandbox. See `sandboxPlan` for known values.
                     ///
                     /// - Remark: Generated from `#/paths/sandboxes/POST/requestBody/json/plan`.
@@ -104811,6 +105152,7 @@ public enum Operations {
                     ///   - sandboxGroupId: The ID of the sandbox group.
                     ///   - name: A label for the sandbox, such as `my-agent`, up to 64 characters. Names do not have to be unique; use the sandbox ID to identify a specific sandbox. Must not start with `sbx-`.
                     ///   - networkPolicy: The outbound traffic policy to apply to the sandbox. Provide `type` or its deprecated alias `default`. If both are provided, they must match.
+                    ///   - exposedPorts: Ports exposed through public HTTP/WebSocket ingress, not arbitrary TCP forwarding. Each port may appear once, and at most 10 ports may be exposed.
                     ///   - plan: The compute plan for the sandbox. See `sandboxPlan` for known values.
                     ///   - timeoutSeconds: The maximum time the sandbox can run continuously, in seconds. The sandbox terminates when this time elapses. If the sandbox is suspended and later resumed, this timeout restarts.
                     ///   - idleTimeoutSeconds: The number of seconds of inactivity before Render suspends the sandbox. Use 0 to disable automatic idle suspension. Positive values must be between 60 and 86400. Defaults to 900, or to the source sandbox's idle timeout when creating a sandbox from a snapshot.
@@ -104824,6 +105166,7 @@ public enum Operations {
                         sandboxGroupId: Swift.String? = nil,
                         name: Swift.String? = nil,
                         networkPolicy: Operations.CreateSandbox.Input.Body.JsonPayload.NetworkPolicyPayload? = nil,
+                        exposedPorts: Operations.CreateSandbox.Input.Body.JsonPayload.ExposedPortsPayload? = nil,
                         plan: Operations.CreateSandbox.Input.Body.JsonPayload.PlanPayload? = nil,
                         timeoutSeconds: Swift.Int? = nil,
                         idleTimeoutSeconds: Swift.Int? = nil,
@@ -104837,6 +105180,7 @@ public enum Operations {
                         self.sandboxGroupId = sandboxGroupId
                         self.name = name
                         self.networkPolicy = networkPolicy
+                        self.exposedPorts = exposedPorts
                         self.plan = plan
                         self.timeoutSeconds = timeoutSeconds
                         self.idleTimeoutSeconds = idleTimeoutSeconds
@@ -104851,6 +105195,7 @@ public enum Operations {
                         case sandboxGroupId
                         case name
                         case networkPolicy
+                        case exposedPorts
                         case plan
                         case timeoutSeconds
                         case idleTimeoutSeconds
@@ -105162,7 +105507,67 @@ public enum Operations {
                         /// - Remark: Generated from `#/paths/sandboxes/POST/responses/201/content/json/value1`.
                         public var value1: Operations.CreateSandbox.Output.Created.Body.JsonPayload.Value1Payload
                         /// - Remark: Generated from `#/paths/sandboxes/POST/responses/201/content/json/value2`.
-                        public var value2: OpenAPIRuntime.OpenAPIObjectContainer
+                        public struct Value2Payload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/sandboxes/POST/responses/201/content/json/value2/ExposedPortsPayload`.
+                            public struct ExposedPortsPayloadPayload: Codable, Hashable, Sendable {
+                                /// The transport protocol. Only TCP is supported.
+                                ///
+                                /// - Remark: Generated from `#/paths/sandboxes/POST/responses/201/content/json/value2/ExposedPortsPayload/protocol`.
+                                @frozen public enum _ProtocolPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                    case tcp = "tcp"
+                                }
+                                /// The transport protocol. Only TCP is supported.
+                                ///
+                                /// - Remark: Generated from `#/paths/sandboxes/POST/responses/201/content/json/value2/ExposedPortsPayload/protocol`.
+                                public var _protocol: Operations.CreateSandbox.Output.Created.Body.JsonPayload.Value2Payload.ExposedPortsPayloadPayload._ProtocolPayload
+                                /// - Remark: Generated from `#/paths/sandboxes/POST/responses/201/content/json/value2/ExposedPortsPayload/port`.
+                                public var port: Swift.Int
+                                /// The HTTPS URL for the exposed port.
+                                ///
+                                /// - Remark: Generated from `#/paths/sandboxes/POST/responses/201/content/json/value2/ExposedPortsPayload/url`.
+                                public var url: Swift.String
+                                /// Creates a new `ExposedPortsPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - _protocol: The transport protocol. Only TCP is supported.
+                                ///   - port:
+                                ///   - url: The HTTPS URL for the exposed port.
+                                public init(
+                                    _protocol: Operations.CreateSandbox.Output.Created.Body.JsonPayload.Value2Payload.ExposedPortsPayloadPayload._ProtocolPayload,
+                                    port: Swift.Int,
+                                    url: Swift.String
+                                ) {
+                                    self._protocol = _protocol
+                                    self.port = port
+                                    self.url = url
+                                }
+                                public enum CodingKeys: String, CodingKey {
+                                    case _protocol = "protocol"
+                                    case port
+                                    case url
+                                }
+                            }
+                            /// The exposed ports and their URLs, present when the workspace can use sandbox ingress.
+                            ///
+                            /// - Remark: Generated from `#/paths/sandboxes/POST/responses/201/content/json/value2/exposedPorts`.
+                            public typealias ExposedPortsPayload = [Operations.CreateSandbox.Output.Created.Body.JsonPayload.Value2Payload.ExposedPortsPayloadPayload]
+                            /// The exposed ports and their URLs, present when the workspace can use sandbox ingress.
+                            ///
+                            /// - Remark: Generated from `#/paths/sandboxes/POST/responses/201/content/json/value2/exposedPorts`.
+                            public var exposedPorts: Operations.CreateSandbox.Output.Created.Body.JsonPayload.Value2Payload.ExposedPortsPayload?
+                            /// Creates a new `Value2Payload`.
+                            ///
+                            /// - Parameters:
+                            ///   - exposedPorts: The exposed ports and their URLs, present when the workspace can use sandbox ingress.
+                            public init(exposedPorts: Operations.CreateSandbox.Output.Created.Body.JsonPayload.Value2Payload.ExposedPortsPayload? = nil) {
+                                self.exposedPorts = exposedPorts
+                            }
+                            public enum CodingKeys: String, CodingKey {
+                                case exposedPorts
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/sandboxes/POST/responses/201/content/json/value2`.
+                        public var value2: Operations.CreateSandbox.Output.Created.Body.JsonPayload.Value2Payload
                         /// Creates a new `JsonPayload`.
                         ///
                         /// - Parameters:
@@ -105170,7 +105575,7 @@ public enum Operations {
                         ///   - value2:
                         public init(
                             value1: Operations.CreateSandbox.Output.Created.Body.JsonPayload.Value1Payload,
-                            value2: OpenAPIRuntime.OpenAPIObjectContainer
+                            value2: Operations.CreateSandbox.Output.Created.Body.JsonPayload.Value2Payload
                         ) {
                             self.value1 = value1
                             self.value2 = value2
@@ -105269,6 +105674,7 @@ public enum Operations {
             /// - `invalid_sandbox_plan`: The plan is not supported. The error message lists accepted plans.
             /// - `invalid_timeout_seconds`: A nonzero `timeoutSeconds` is outside the range of 60 to the workspace's maximum, which defaults to 2592000 (30 days).
             /// - `invalid_idle_timeout_seconds`: A nonzero `idleTimeoutSeconds` is outside the range of 60 to 86400 (24 hours).
+            /// - `invalid_port`: `exposed_ports` lists more than 10 ports, or an entry has a protocol other than `tcp`, a missing port or one outside 1-65535, or a port that another entry repeats.
             ///
             ///
             /// - Remark: Generated from `#/paths//sandboxes/post(create-sandbox)/responses/400`.
@@ -105869,7 +106275,7 @@ public enum Operations {
     }
     /// Create sandbox group
     ///
-    /// Create a sandbox group. The first group in a workspace becomes its default.
+    /// Create a sandbox group. The first group created outside an environment becomes the workspace's default.
     ///
     /// - Remark: HTTP `POST /sandbox-groups`.
     /// - Remark: Generated from `#/paths//sandbox-groups/post(create-sandbox-group)`.
@@ -106655,7 +107061,67 @@ public enum Operations {
                         /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/GET/responses/200/content/json/value1`.
                         public var value1: Operations.RetrieveSandbox.Output.Ok.Body.JsonPayload.Value1Payload
                         /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/GET/responses/200/content/json/value2`.
-                        public var value2: OpenAPIRuntime.OpenAPIObjectContainer
+                        public struct Value2Payload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/GET/responses/200/content/json/value2/ExposedPortsPayload`.
+                            public struct ExposedPortsPayloadPayload: Codable, Hashable, Sendable {
+                                /// The transport protocol. Only TCP is supported.
+                                ///
+                                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/GET/responses/200/content/json/value2/ExposedPortsPayload/protocol`.
+                                @frozen public enum _ProtocolPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                    case tcp = "tcp"
+                                }
+                                /// The transport protocol. Only TCP is supported.
+                                ///
+                                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/GET/responses/200/content/json/value2/ExposedPortsPayload/protocol`.
+                                public var _protocol: Operations.RetrieveSandbox.Output.Ok.Body.JsonPayload.Value2Payload.ExposedPortsPayloadPayload._ProtocolPayload
+                                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/GET/responses/200/content/json/value2/ExposedPortsPayload/port`.
+                                public var port: Swift.Int
+                                /// The HTTPS URL for the exposed port.
+                                ///
+                                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/GET/responses/200/content/json/value2/ExposedPortsPayload/url`.
+                                public var url: Swift.String
+                                /// Creates a new `ExposedPortsPayloadPayload`.
+                                ///
+                                /// - Parameters:
+                                ///   - _protocol: The transport protocol. Only TCP is supported.
+                                ///   - port:
+                                ///   - url: The HTTPS URL for the exposed port.
+                                public init(
+                                    _protocol: Operations.RetrieveSandbox.Output.Ok.Body.JsonPayload.Value2Payload.ExposedPortsPayloadPayload._ProtocolPayload,
+                                    port: Swift.Int,
+                                    url: Swift.String
+                                ) {
+                                    self._protocol = _protocol
+                                    self.port = port
+                                    self.url = url
+                                }
+                                public enum CodingKeys: String, CodingKey {
+                                    case _protocol = "protocol"
+                                    case port
+                                    case url
+                                }
+                            }
+                            /// The exposed ports and their URLs, present when the workspace can use sandbox ingress.
+                            ///
+                            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/GET/responses/200/content/json/value2/exposedPorts`.
+                            public typealias ExposedPortsPayload = [Operations.RetrieveSandbox.Output.Ok.Body.JsonPayload.Value2Payload.ExposedPortsPayloadPayload]
+                            /// The exposed ports and their URLs, present when the workspace can use sandbox ingress.
+                            ///
+                            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/GET/responses/200/content/json/value2/exposedPorts`.
+                            public var exposedPorts: Operations.RetrieveSandbox.Output.Ok.Body.JsonPayload.Value2Payload.ExposedPortsPayload?
+                            /// Creates a new `Value2Payload`.
+                            ///
+                            /// - Parameters:
+                            ///   - exposedPorts: The exposed ports and their URLs, present when the workspace can use sandbox ingress.
+                            public init(exposedPorts: Operations.RetrieveSandbox.Output.Ok.Body.JsonPayload.Value2Payload.ExposedPortsPayload? = nil) {
+                                self.exposedPorts = exposedPorts
+                            }
+                            public enum CodingKeys: String, CodingKey {
+                                case exposedPorts
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/GET/responses/200/content/json/value2`.
+                        public var value2: Operations.RetrieveSandbox.Output.Ok.Body.JsonPayload.Value2Payload
                         /// Creates a new `JsonPayload`.
                         ///
                         /// - Parameters:
@@ -106663,7 +107129,7 @@ public enum Operations {
                         ///   - value2:
                         public init(
                             value1: Operations.RetrieveSandbox.Output.Ok.Body.JsonPayload.Value1Payload,
-                            value2: OpenAPIRuntime.OpenAPIObjectContainer
+                            value2: Operations.RetrieveSandbox.Output.Ok.Body.JsonPayload.Value2Payload
                         ) {
                             self.value1 = value1
                             self.value2 = value2
@@ -106854,6 +107320,1786 @@ public enum Operations {
             /// - Throws: An error if `self` is not `.serviceUnavailable`.
             /// - SeeAlso: `.serviceUnavailable`.
             public var serviceUnavailable: Components.Responses._503ServiceUnavailable {
+                get throws {
+                    switch self {
+                    case let .serviceUnavailable(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "serviceUnavailable",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// List exposed sandbox ports
+    ///
+    /// List configured public ports and their HTTPS URLs. Returns an empty array if no ports are exposed.
+    ///
+    /// - Remark: HTTP `GET /sandboxes/{sandboxId}/ports`.
+    /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/get(list-sandbox-ports)`.
+    public enum ListSandboxPorts {
+        public static let id: Swift.String = "list-sandbox-ports"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/GET/path`.
+            public struct Path: Sendable, Hashable {
+                /// The ID of the sandbox.
+                ///
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/GET/path/sandboxId`.
+                public var sandboxId: Swift.String
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - sandboxId: The ID of the sandbox.
+                public init(sandboxId: Swift.String) {
+                    self.sandboxId = sandboxId
+                }
+            }
+            public var path: Operations.ListSandboxPorts.Input.Path
+            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/GET/query`.
+            public struct Query: Sendable, Hashable {
+                /// The ID of the workspace the sandbox belongs to. If provided, it must match the sandbox's workspace. If omitted, Render determines the workspace from the sandbox ID.
+                ///
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/GET/query/ownerId`.
+                public var ownerId: Swift.String?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - ownerId: The ID of the workspace the sandbox belongs to. If provided, it must match the sandbox's workspace. If omitted, Render determines the workspace from the sandbox ID.
+                public init(ownerId: Swift.String? = nil) {
+                    self.ownerId = ownerId
+                }
+            }
+            public var query: Operations.ListSandboxPorts.Input.Query
+            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListSandboxPorts.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ListSandboxPorts.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.ListSandboxPorts.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - query:
+            ///   - headers:
+            public init(
+                path: Operations.ListSandboxPorts.Input.Path,
+                query: Operations.ListSandboxPorts.Input.Query = .init(),
+                headers: Operations.ListSandboxPorts.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/GET/responses/200/content/JsonPayload`.
+                    public struct JsonPayloadPayload: Codable, Hashable, Sendable {
+                        /// The transport protocol. Only TCP is supported.
+                        ///
+                        /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/GET/responses/200/content/JsonPayload/protocol`.
+                        @frozen public enum _ProtocolPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tcp = "tcp"
+                        }
+                        /// The transport protocol. Only TCP is supported.
+                        ///
+                        /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/GET/responses/200/content/JsonPayload/protocol`.
+                        public var _protocol: Operations.ListSandboxPorts.Output.Ok.Body.JsonPayloadPayload._ProtocolPayload
+                        /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/GET/responses/200/content/JsonPayload/port`.
+                        public var port: Swift.Int
+                        /// The HTTPS URL for the exposed port.
+                        ///
+                        /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/GET/responses/200/content/JsonPayload/url`.
+                        public var url: Swift.String
+                        /// Creates a new `JsonPayloadPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - _protocol: The transport protocol. Only TCP is supported.
+                        ///   - port:
+                        ///   - url: The HTTPS URL for the exposed port.
+                        public init(
+                            _protocol: Operations.ListSandboxPorts.Output.Ok.Body.JsonPayloadPayload._ProtocolPayload,
+                            port: Swift.Int,
+                            url: Swift.String
+                        ) {
+                            self._protocol = _protocol
+                            self.port = port
+                            self.url = url
+                        }
+                        public enum CodingKeys: String, CodingKey {
+                            case _protocol = "protocol"
+                            case port
+                            case url
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/GET/responses/200/content/json`.
+                    public typealias JsonPayload = [Operations.ListSandboxPorts.Output.Ok.Body.JsonPayloadPayload]
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/GET/responses/200/content/application\/json`.
+                    case json(Operations.ListSandboxPorts.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Operations.ListSandboxPorts.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.ListSandboxPorts.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.ListSandboxPorts.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// Configured port exposures.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/get(list-sandbox-ports)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ListSandboxPorts.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.ListSandboxPorts.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// The request could not be understood by the server.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/get(list-sandbox-ports)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Components.Responses._400BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            public var badRequest: Components.Responses._400BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Authorization information is missing or invalid.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/get(list-sandbox-ports)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Components.Responses._401Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            public var unauthorized: Components.Responses._401Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/get(list-sandbox-ports)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/GET/responses/404/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/GET/responses/404/content/application\/json`.
+                    case json(Components.Schemas._Error)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas._Error {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.ListSandboxPorts.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.ListSandboxPorts.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// The sandbox is unavailable, or the workspace can't use sandbox ingress.
+            ///
+            /// - `sandbox_ingress_not_found`: The sandbox doesn't exist, has terminated, isn't visible to the caller, or its workspace can't use sandbox ingress.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/get(list-sandbox-ports)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.ListSandboxPorts.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            public var notFound: Operations.ListSandboxPorts.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/get(list-sandbox-ports)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// An unexpected server error has occurred.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/get(list-sandbox-ports)/responses/500`.
+            ///
+            /// HTTP response code: `500 internalServerError`.
+            case internalServerError(Components.Responses._500InternalServerError)
+            /// The associated value of the enum case if `self` is `.internalServerError`.
+            ///
+            /// - Throws: An error if `self` is not `.internalServerError`.
+            /// - SeeAlso: `.internalServerError`.
+            public var internalServerError: Components.Responses._500InternalServerError {
+                get throws {
+                    switch self {
+                    case let .internalServerError(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "internalServerError",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Retrieve an exposed sandbox port
+    ///
+    /// Return the configured HTTPS URL without changing exposure or checking application readiness.
+    ///
+    /// - Remark: HTTP `GET /sandboxes/{sandboxId}/ports/{port}`.
+    /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/get(retrieve-sandbox-port)`.
+    public enum RetrieveSandboxPort {
+        public static let id: Swift.String = "retrieve-sandbox-port"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/GET/path`.
+            public struct Path: Sendable, Hashable {
+                /// The ID of the sandbox.
+                ///
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/GET/path/sandboxId`.
+                public var sandboxId: Swift.String
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/GET/path/port`.
+                public var port: Swift.Int
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - sandboxId: The ID of the sandbox.
+                ///   - port:
+                public init(
+                    sandboxId: Swift.String,
+                    port: Swift.Int
+                ) {
+                    self.sandboxId = sandboxId
+                    self.port = port
+                }
+            }
+            public var path: Operations.RetrieveSandboxPort.Input.Path
+            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/GET/query`.
+            public struct Query: Sendable, Hashable {
+                /// The ID of the workspace the sandbox belongs to. If provided, it must match the sandbox's workspace. If omitted, Render determines the workspace from the sandbox ID.
+                ///
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/GET/query/ownerId`.
+                public var ownerId: Swift.String?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - ownerId: The ID of the workspace the sandbox belongs to. If provided, it must match the sandbox's workspace. If omitted, Render determines the workspace from the sandbox ID.
+                public init(ownerId: Swift.String? = nil) {
+                    self.ownerId = ownerId
+                }
+            }
+            public var query: Operations.RetrieveSandboxPort.Input.Query
+            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/GET/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RetrieveSandboxPort.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.RetrieveSandboxPort.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.RetrieveSandboxPort.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - query:
+            ///   - headers:
+            public init(
+                path: Operations.RetrieveSandboxPort.Input.Path,
+                query: Operations.RetrieveSandboxPort.Input.Query = .init(),
+                headers: Operations.RetrieveSandboxPort.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/GET/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/GET/responses/200/content/json`.
+                    public struct JsonPayload: Codable, Hashable, Sendable {
+                        /// The transport protocol. Only TCP is supported.
+                        ///
+                        /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/GET/responses/200/content/json/protocol`.
+                        @frozen public enum _ProtocolPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tcp = "tcp"
+                        }
+                        /// The transport protocol. Only TCP is supported.
+                        ///
+                        /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/GET/responses/200/content/json/protocol`.
+                        public var _protocol: Operations.RetrieveSandboxPort.Output.Ok.Body.JsonPayload._ProtocolPayload
+                        /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/GET/responses/200/content/json/port`.
+                        public var port: Swift.Int
+                        /// The HTTPS URL for the exposed port.
+                        ///
+                        /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/GET/responses/200/content/json/url`.
+                        public var url: Swift.String
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - _protocol: The transport protocol. Only TCP is supported.
+                        ///   - port:
+                        ///   - url: The HTTPS URL for the exposed port.
+                        public init(
+                            _protocol: Operations.RetrieveSandboxPort.Output.Ok.Body.JsonPayload._ProtocolPayload,
+                            port: Swift.Int,
+                            url: Swift.String
+                        ) {
+                            self._protocol = _protocol
+                            self.port = port
+                            self.url = url
+                        }
+                        public enum CodingKeys: String, CodingKey {
+                            case _protocol = "protocol"
+                            case port
+                            case url
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/GET/responses/200/content/application\/json`.
+                    case json(Operations.RetrieveSandboxPort.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Operations.RetrieveSandboxPort.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.RetrieveSandboxPort.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.RetrieveSandboxPort.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The configured port exposure.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/get(retrieve-sandbox-port)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.RetrieveSandboxPort.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.RetrieveSandboxPort.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/GET/responses/400/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/GET/responses/400/content/application\/json`.
+                    case json(Components.Schemas._Error)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas._Error {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.RetrieveSandboxPort.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.RetrieveSandboxPort.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// The port is outside the supported range.
+            ///
+            /// - `invalid_port`: The port is outside 1-65535.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/get(retrieve-sandbox-port)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.RetrieveSandboxPort.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            public var badRequest: Operations.RetrieveSandboxPort.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Authorization information is missing or invalid.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/get(retrieve-sandbox-port)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Components.Responses._401Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            public var unauthorized: Components.Responses._401Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/get(retrieve-sandbox-port)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/GET/responses/404/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/GET/responses/404/content/application\/json`.
+                    case json(Components.Schemas._Error)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas._Error {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.RetrieveSandboxPort.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.RetrieveSandboxPort.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// The sandbox is unavailable, or the port isn't exposed.
+            ///
+            /// - `sandbox_ingress_not_found`: The sandbox doesn't exist, has terminated, isn't visible to the caller, or its workspace can't use sandbox ingress.
+            /// - `port_not_exposed`: The port isn't exposed.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/get(retrieve-sandbox-port)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.RetrieveSandboxPort.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            public var notFound: Operations.RetrieveSandboxPort.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/get(retrieve-sandbox-port)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// An unexpected server error has occurred.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/get(retrieve-sandbox-port)/responses/500`.
+            ///
+            /// HTTP response code: `500 internalServerError`.
+            case internalServerError(Components.Responses._500InternalServerError)
+            /// The associated value of the enum case if `self` is `.internalServerError`.
+            ///
+            /// - Throws: An error if `self` is not `.internalServerError`.
+            /// - SeeAlso: `.internalServerError`.
+            public var internalServerError: Components.Responses._500InternalServerError {
+                get throws {
+                    switch self {
+                    case let .internalServerError(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "internalServerError",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Expose a sandbox port
+    ///
+    /// Expose a port publicly. Works while the sandbox is creating, running, resuming, suspending or suspended; a sandbox without a running VM applies the port when it starts. Returns the same URL if already exposed. Changes propagate asynchronously. Render does not check application readiness.
+    ///
+    /// - Remark: HTTP `PUT /sandboxes/{sandboxId}/ports/{port}`.
+    /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/put(expose-sandbox-port)`.
+    public enum ExposeSandboxPort {
+        public static let id: Swift.String = "expose-sandbox-port"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/path`.
+            public struct Path: Sendable, Hashable {
+                /// The ID of the sandbox.
+                ///
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/path/sandboxId`.
+                public var sandboxId: Swift.String
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/path/port`.
+                public var port: Swift.Int
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - sandboxId: The ID of the sandbox.
+                ///   - port:
+                public init(
+                    sandboxId: Swift.String,
+                    port: Swift.Int
+                ) {
+                    self.sandboxId = sandboxId
+                    self.port = port
+                }
+            }
+            public var path: Operations.ExposeSandboxPort.Input.Path
+            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/query`.
+            public struct Query: Sendable, Hashable {
+                /// The ID of the workspace the sandbox belongs to. If provided, it must match the sandbox's workspace. If omitted, Render determines the workspace from the sandbox ID.
+                ///
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/query/ownerId`.
+                public var ownerId: Swift.String?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - ownerId: The ID of the workspace the sandbox belongs to. If provided, it must match the sandbox's workspace. If omitted, Render determines the workspace from the sandbox ID.
+                public init(ownerId: Swift.String? = nil) {
+                    self.ownerId = ownerId
+                }
+            }
+            public var query: Operations.ExposeSandboxPort.Input.Query
+            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ExposeSandboxPort.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.ExposeSandboxPort.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.ExposeSandboxPort.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - query:
+            ///   - headers:
+            public init(
+                path: Operations.ExposeSandboxPort.Input.Path,
+                query: Operations.ExposeSandboxPort.Input.Query = .init(),
+                headers: Operations.ExposeSandboxPort.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/200/content/json`.
+                    public struct JsonPayload: Codable, Hashable, Sendable {
+                        /// The transport protocol. Only TCP is supported.
+                        ///
+                        /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/200/content/json/protocol`.
+                        @frozen public enum _ProtocolPayload: String, Codable, Hashable, Sendable, CaseIterable {
+                            case tcp = "tcp"
+                        }
+                        /// The transport protocol. Only TCP is supported.
+                        ///
+                        /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/200/content/json/protocol`.
+                        public var _protocol: Operations.ExposeSandboxPort.Output.Ok.Body.JsonPayload._ProtocolPayload
+                        /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/200/content/json/port`.
+                        public var port: Swift.Int
+                        /// The HTTPS URL for the exposed port.
+                        ///
+                        /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/200/content/json/url`.
+                        public var url: Swift.String
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - _protocol: The transport protocol. Only TCP is supported.
+                        ///   - port:
+                        ///   - url: The HTTPS URL for the exposed port.
+                        public init(
+                            _protocol: Operations.ExposeSandboxPort.Output.Ok.Body.JsonPayload._ProtocolPayload,
+                            port: Swift.Int,
+                            url: Swift.String
+                        ) {
+                            self._protocol = _protocol
+                            self.port = port
+                            self.url = url
+                        }
+                        public enum CodingKeys: String, CodingKey {
+                            case _protocol = "protocol"
+                            case port
+                            case url
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/200/content/application\/json`.
+                    case json(Operations.ExposeSandboxPort.Output.Ok.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Operations.ExposeSandboxPort.Output.Ok.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.ExposeSandboxPort.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.ExposeSandboxPort.Output.Ok.Body) {
+                    self.body = body
+                }
+            }
+            /// The configured port and its HTTPS URL.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/put(expose-sandbox-port)/responses/200`.
+            ///
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.ExposeSandboxPort.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
+            ///
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.ExposeSandboxPort.Output.Ok {
+                get throws {
+                    switch self {
+                    case let .ok(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/400/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/400/content/application\/json`.
+                    case json(Components.Schemas._Error)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas._Error {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.ExposeSandboxPort.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.ExposeSandboxPort.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// The port is outside the supported range.
+            ///
+            /// - `invalid_port`: The port is outside 1-65535.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/put(expose-sandbox-port)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.ExposeSandboxPort.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            public var badRequest: Operations.ExposeSandboxPort.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Authorization information is missing or invalid.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/put(expose-sandbox-port)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Components.Responses._401Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            public var unauthorized: Components.Responses._401Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/put(expose-sandbox-port)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/404/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/404/content/application\/json`.
+                    case json(Components.Schemas._Error)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas._Error {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.ExposeSandboxPort.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.ExposeSandboxPort.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// The sandbox is unavailable, or the workspace can't use sandbox ingress.
+            ///
+            /// - `sandbox_ingress_not_found`: The sandbox doesn't exist, has terminated, isn't visible to the caller, or its workspace can't use sandbox ingress.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/put(expose-sandbox-port)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.ExposeSandboxPort.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            public var notFound: Operations.ExposeSandboxPort.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/409/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/409/content/json`.
+                    public struct JsonPayload: Codable, Hashable, Sendable {
+                        /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/409/content/json/value1`.
+                        public struct Value1Payload: Codable, Hashable, Sendable {
+                            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/409/content/json/value1/message`.
+                            public var message: Swift.String
+                            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/409/content/json/value1/code`.
+                            @frozen public enum CodePayload: String, Codable, Hashable, Sendable, CaseIterable {
+                                case portLimitExceeded = "port_limit_exceeded"
+                            }
+                            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/409/content/json/value1/code`.
+                            public var code: Operations.ExposeSandboxPort.Output.Conflict.Body.JsonPayload.Value1Payload.CodePayload
+                            /// Maximum number of distinct exposed ports.
+                            ///
+                            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/409/content/json/value1/limit`.
+                            public var limit: Swift.Int
+                            /// Number of ports already exposed.
+                            ///
+                            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/409/content/json/value1/usage`.
+                            public var usage: Swift.Int
+                            /// Creates a new `Value1Payload`.
+                            ///
+                            /// - Parameters:
+                            ///   - message:
+                            ///   - code:
+                            ///   - limit: Maximum number of distinct exposed ports.
+                            ///   - usage: Number of ports already exposed.
+                            public init(
+                                message: Swift.String,
+                                code: Operations.ExposeSandboxPort.Output.Conflict.Body.JsonPayload.Value1Payload.CodePayload,
+                                limit: Swift.Int,
+                                usage: Swift.Int
+                            ) {
+                                self.message = message
+                                self.code = code
+                                self.limit = limit
+                                self.usage = usage
+                            }
+                            public enum CodingKeys: String, CodingKey {
+                                case message
+                                case code
+                                case limit
+                                case usage
+                            }
+                        }
+                        /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/409/content/json/value1`.
+                        public var value1: Operations.ExposeSandboxPort.Output.Conflict.Body.JsonPayload.Value1Payload?
+                        /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/409/content/json/value2`.
+                        public var value2: Components.Schemas._Error?
+                        /// Creates a new `JsonPayload`.
+                        ///
+                        /// - Parameters:
+                        ///   - value1:
+                        ///   - value2:
+                        public init(
+                            value1: Operations.ExposeSandboxPort.Output.Conflict.Body.JsonPayload.Value1Payload? = nil,
+                            value2: Components.Schemas._Error? = nil
+                        ) {
+                            self.value1 = value1
+                            self.value2 = value2
+                        }
+                        public init(from decoder: any Swift.Decoder) throws {
+                            var errors: [any Swift.Error] = []
+                            do {
+                                self.value1 = try .init(from: decoder)
+                            } catch {
+                                errors.append(error)
+                            }
+                            do {
+                                self.value2 = try .init(from: decoder)
+                            } catch {
+                                errors.append(error)
+                            }
+                            try Swift.DecodingError.verifyAtLeastOneSchemaIsNotNil(
+                                [
+                                    self.value1,
+                                    self.value2
+                                ],
+                                type: Self.self,
+                                codingPath: decoder.codingPath,
+                                errors: errors
+                            )
+                        }
+                        public func encode(to encoder: any Swift.Encoder) throws {
+                            try self.value1?.encode(to: encoder)
+                            try self.value2?.encode(to: encoder)
+                        }
+                    }
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/409/content/application\/json`.
+                    case json(Operations.ExposeSandboxPort.Output.Conflict.Body.JsonPayload)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Operations.ExposeSandboxPort.Output.Conflict.Body.JsonPayload {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.ExposeSandboxPort.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.ExposeSandboxPort.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// The port limit was reached, the sandbox group is suspended, or the sandbox has errored.
+            ///
+            /// - `port_limit_exceeded`: The sandbox already exposes as many ports as its limit allows. The response includes `limit` and `usage`. Hide a port before exposing another.
+            /// - `sandbox_group_suspended`: The sandbox group is suspended.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/put(expose-sandbox-port)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.ExposeSandboxPort.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            public var conflict: Operations.ExposeSandboxPort.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/put(expose-sandbox-port)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// An unexpected server error has occurred.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/put(expose-sandbox-port)/responses/500`.
+            ///
+            /// HTTP response code: `500 internalServerError`.
+            case internalServerError(Components.Responses._500InternalServerError)
+            /// The associated value of the enum case if `self` is `.internalServerError`.
+            ///
+            /// - Throws: An error if `self` is not `.internalServerError`.
+            /// - SeeAlso: `.internalServerError`.
+            public var internalServerError: Components.Responses._500InternalServerError {
+                get throws {
+                    switch self {
+                    case let .internalServerError(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "internalServerError",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct ServiceUnavailable: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/503/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/PUT/responses/503/content/application\/json`.
+                    case json(Components.Schemas._Error)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas._Error {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.ExposeSandboxPort.Output.ServiceUnavailable.Body
+                /// Creates a new `ServiceUnavailable`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.ExposeSandboxPort.Output.ServiceUnavailable.Body) {
+                    self.body = body
+                }
+            }
+            /// The port configuration could not be applied or confirmed.
+            ///
+            /// - `port_routing_unavailable`: The routing change failed or couldn't be confirmed. Retry the request.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/put(expose-sandbox-port)/responses/503`.
+            ///
+            /// HTTP response code: `503 serviceUnavailable`.
+            case serviceUnavailable(Operations.ExposeSandboxPort.Output.ServiceUnavailable)
+            /// The associated value of the enum case if `self` is `.serviceUnavailable`.
+            ///
+            /// - Throws: An error if `self` is not `.serviceUnavailable`.
+            /// - SeeAlso: `.serviceUnavailable`.
+            public var serviceUnavailable: Operations.ExposeSandboxPort.Output.ServiceUnavailable {
+                get throws {
+                    switch self {
+                    case let .serviceUnavailable(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "serviceUnavailable",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Undocumented response.
+            ///
+            /// A response with a code that is not documented in the OpenAPI document.
+            case undocumented(statusCode: Swift.Int, OpenAPIRuntime.UndocumentedPayload)
+        }
+        @frozen public enum AcceptableContentType: AcceptableProtocol {
+            case json
+            case other(Swift.String)
+            public init?(rawValue: Swift.String) {
+                switch rawValue.lowercased() {
+                case "application/json":
+                    self = .json
+                default:
+                    self = .other(rawValue)
+                }
+            }
+            public var rawValue: Swift.String {
+                switch self {
+                case let .other(string):
+                    return string
+                case .json:
+                    return "application/json"
+                }
+            }
+            public static var allCases: [Self] {
+                [
+                    .json
+                ]
+            }
+        }
+    }
+    /// Hide a sandbox port
+    ///
+    /// Hide a configured port without waking a suspended sandbox. Ports are hidden by default. Works in any status but errored. Succeeds if the port is already closed. While the sandbox has a running VM, returns only after routing to the port is revoked and its open connections, including WebSockets and streaming responses, are disconnected. If that can't be confirmed, the port stays closed and the request fails with a 503; retrying confirms again.
+    ///
+    /// - Remark: HTTP `DELETE /sandboxes/{sandboxId}/ports/{port}`.
+    /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/delete(hide-sandbox-port)`.
+    public enum HideSandboxPort {
+        public static let id: Swift.String = "hide-sandbox-port"
+        public struct Input: Sendable, Hashable {
+            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/DELETE/path`.
+            public struct Path: Sendable, Hashable {
+                /// The ID of the sandbox.
+                ///
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/DELETE/path/sandboxId`.
+                public var sandboxId: Swift.String
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/DELETE/path/port`.
+                public var port: Swift.Int
+                /// Creates a new `Path`.
+                ///
+                /// - Parameters:
+                ///   - sandboxId: The ID of the sandbox.
+                ///   - port:
+                public init(
+                    sandboxId: Swift.String,
+                    port: Swift.Int
+                ) {
+                    self.sandboxId = sandboxId
+                    self.port = port
+                }
+            }
+            public var path: Operations.HideSandboxPort.Input.Path
+            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/DELETE/query`.
+            public struct Query: Sendable, Hashable {
+                /// The ID of the workspace the sandbox belongs to. If provided, it must match the sandbox's workspace. If omitted, Render determines the workspace from the sandbox ID.
+                ///
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/DELETE/query/ownerId`.
+                public var ownerId: Swift.String?
+                /// Creates a new `Query`.
+                ///
+                /// - Parameters:
+                ///   - ownerId: The ID of the workspace the sandbox belongs to. If provided, it must match the sandbox's workspace. If omitted, Render determines the workspace from the sandbox ID.
+                public init(ownerId: Swift.String? = nil) {
+                    self.ownerId = ownerId
+                }
+            }
+            public var query: Operations.HideSandboxPort.Input.Query
+            /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/DELETE/header`.
+            public struct Headers: Sendable, Hashable {
+                public var accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.HideSandboxPort.AcceptableContentType>]
+                /// Creates a new `Headers`.
+                ///
+                /// - Parameters:
+                ///   - accept:
+                public init(accept: [OpenAPIRuntime.AcceptHeaderContentType<Operations.HideSandboxPort.AcceptableContentType>] = .defaultValues()) {
+                    self.accept = accept
+                }
+            }
+            public var headers: Operations.HideSandboxPort.Input.Headers
+            /// Creates a new `Input`.
+            ///
+            /// - Parameters:
+            ///   - path:
+            ///   - query:
+            ///   - headers:
+            public init(
+                path: Operations.HideSandboxPort.Input.Path,
+                query: Operations.HideSandboxPort.Input.Query = .init(),
+                headers: Operations.HideSandboxPort.Input.Headers = .init()
+            ) {
+                self.path = path
+                self.query = query
+                self.headers = headers
+            }
+        }
+        @frozen public enum Output: Sendable, Hashable {
+            public struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
+                public init() {}
+            }
+            /// The port is closed and its connections are disconnected.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/delete(hide-sandbox-port)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.HideSandboxPort.Output.NoContent)
+            /// The port is closed and its connections are disconnected.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/delete(hide-sandbox-port)/responses/204`.
+            ///
+            /// HTTP response code: `204 noContent`.
+            public static var noContent: Self {
+                .noContent(.init())
+            }
+            /// The associated value of the enum case if `self` is `.noContent`.
+            ///
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            public var noContent: Operations.HideSandboxPort.Output.NoContent {
+                get throws {
+                    switch self {
+                    case let .noContent(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "noContent",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct BadRequest: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/DELETE/responses/400/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/DELETE/responses/400/content/application\/json`.
+                    case json(Components.Schemas._Error)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas._Error {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.HideSandboxPort.Output.BadRequest.Body
+                /// Creates a new `BadRequest`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.HideSandboxPort.Output.BadRequest.Body) {
+                    self.body = body
+                }
+            }
+            /// The port is outside the supported range.
+            ///
+            /// - `invalid_port`: The port is outside 1-65535.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/delete(hide-sandbox-port)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Operations.HideSandboxPort.Output.BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            public var badRequest: Operations.HideSandboxPort.Output.BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Authorization information is missing or invalid.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/delete(hide-sandbox-port)/responses/401`.
+            ///
+            /// HTTP response code: `401 unauthorized`.
+            case unauthorized(Components.Responses._401Unauthorized)
+            /// The associated value of the enum case if `self` is `.unauthorized`.
+            ///
+            /// - Throws: An error if `self` is not `.unauthorized`.
+            /// - SeeAlso: `.unauthorized`.
+            public var unauthorized: Components.Responses._401Unauthorized {
+                get throws {
+                    switch self {
+                    case let .unauthorized(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/delete(hide-sandbox-port)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/DELETE/responses/404/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/DELETE/responses/404/content/application\/json`.
+                    case json(Components.Schemas._Error)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas._Error {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.HideSandboxPort.Output.NotFound.Body
+                /// Creates a new `NotFound`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.HideSandboxPort.Output.NotFound.Body) {
+                    self.body = body
+                }
+            }
+            /// The sandbox is unavailable, or the workspace can't use sandbox ingress.
+            ///
+            /// - `sandbox_ingress_not_found`: The sandbox doesn't exist, has terminated, isn't visible to the caller, or its workspace can't use sandbox ingress.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/delete(hide-sandbox-port)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Operations.HideSandboxPort.Output.NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            public var notFound: Operations.HideSandboxPort.Output.NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// The current state of the resource conflicts with this request.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/delete(hide-sandbox-port)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Components.Responses._409Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            public var conflict: Components.Responses._409Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/delete(hide-sandbox-port)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// An unexpected server error has occurred.
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/delete(hide-sandbox-port)/responses/500`.
+            ///
+            /// HTTP response code: `500 internalServerError`.
+            case internalServerError(Components.Responses._500InternalServerError)
+            /// The associated value of the enum case if `self` is `.internalServerError`.
+            ///
+            /// - Throws: An error if `self` is not `.internalServerError`.
+            /// - SeeAlso: `.internalServerError`.
+            public var internalServerError: Components.Responses._500InternalServerError {
+                get throws {
+                    switch self {
+                    case let .internalServerError(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "internalServerError",
+                            response: self
+                        )
+                    }
+                }
+            }
+            public struct ServiceUnavailable: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/DELETE/responses/503/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/sandboxes/{sandboxId}/ports/{port}/DELETE/responses/503/content/application\/json`.
+                    case json(Components.Schemas._Error)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas._Error {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.HideSandboxPort.Output.ServiceUnavailable.Body
+                /// Creates a new `ServiceUnavailable`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.HideSandboxPort.Output.ServiceUnavailable.Body) {
+                    self.body = body
+                }
+            }
+            /// The port configuration could not be applied or confirmed.
+            ///
+            /// - `port_routing_unavailable`: The routing change failed or couldn't be confirmed. Retry the request.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//sandboxes/{sandboxId}/ports/{port}/delete(hide-sandbox-port)/responses/503`.
+            ///
+            /// HTTP response code: `503 serviceUnavailable`.
+            case serviceUnavailable(Operations.HideSandboxPort.Output.ServiceUnavailable)
+            /// The associated value of the enum case if `self` is `.serviceUnavailable`.
+            ///
+            /// - Throws: An error if `self` is not `.serviceUnavailable`.
+            /// - SeeAlso: `.serviceUnavailable`.
+            public var serviceUnavailable: Operations.HideSandboxPort.Output.ServiceUnavailable {
                 get throws {
                     switch self {
                     case let .serviceUnavailable(response):
