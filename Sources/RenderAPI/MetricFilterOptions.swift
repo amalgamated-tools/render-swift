@@ -56,7 +56,8 @@ extension RenderClient {
     /// scanners request — but passing one back as a filter is refused by Render's own firewall with
     /// a 403 HTML page, so offering it would only lead to an error.
     public func metricPathOptions(resourceID: String) async throws -> [String] {
-        try await api.listPathFilterValues(query: .init(resource: resourceID)).ok.body.json
+        // Render answers `null` rather than `[]` when it has no suggestions.
+        (try await api.listPathFilterValues(query: .init(resource: resourceID)).ok.body.json ?? [])
             .filter { !$0.contains(".env") }
     }
 }

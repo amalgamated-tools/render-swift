@@ -49,6 +49,7 @@ struct NullListMiddlewareTests {
     func endToEnd() async throws {
         let (client, _) = RenderClient.routed { _ in (200, "null") }
         let workflows = try await client.api.listWorkflows(query: .init()).ok.body.json
-        #expect(workflows.isEmpty)
+        // The spec now allows null here too, but the middleware still hands on `[]`, not nil.
+        #expect(workflows?.isEmpty == true)
     }
 }
