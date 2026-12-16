@@ -15167,7 +15167,7 @@
           "Projects & Environments"
         ],
         "summary": "Update environment",
-        "description": "Update the details of the environment with the provided ID.",
+        "description": "Update the details of the environment with the provided ID.\n\nEnabling environment protection or network isolation requires Pro or higher (Professional or higher on legacy pricing).\nRequests that fail this plan check return `403`.\n",
         "operationId": "update-environment",
         "requestBody": {
           "required": true,
@@ -31891,6 +31891,7 @@
             "$ref": "#/components/schemas/networkIsolationEnabled"
           },
           "ipAllowList": {
+            "description": "IP allow list for this environment. Available to Enterprise and Scale workspaces.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/cidrBlockAndDescription"
@@ -31918,6 +31919,7 @@
             "$ref": "#/components/schemas/networkIsolationEnabled"
           },
           "ipAllowList": {
+            "description": "IP allow list for this environment. Available to Enterprise and Scale workspaces.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/cidrBlockAndDescription"
@@ -31953,6 +31955,7 @@
             "$ref": "#/components/schemas/protectedStatus"
           },
           "ipAllowList": {
+            "description": "IP allow list for this environment. Available to Enterprise and Scale workspaces.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/cidrBlockAndDescription"

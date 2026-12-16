@@ -45618,6 +45618,10 @@ public struct Client: APIProtocol {
     ///
     /// Update the details of the environment with the provided ID.
     ///
+    /// Enabling environment protection or network isolation requires Pro or higher (Professional or higher on legacy pricing).
+    /// Requests that fail this plan check return `403`.
+    ///
+    ///
     /// - Remark: HTTP `PATCH /environments/{environmentId}`.
     /// - Remark: Generated from `#/paths//environments/{environmentId}/patch(update-environment)`.
     public func updateEnvironment(_ input: Operations.UpdateEnvironment.Input) async throws -> Operations.UpdateEnvironment.Output {
