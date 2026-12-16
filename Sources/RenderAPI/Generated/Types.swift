@@ -1547,6 +1547,10 @@ public protocol APIProtocol: Sendable {
     ///
     /// Update the details of the environment with the provided ID.
     ///
+    /// Enabling environment protection or network isolation requires Pro or higher (Professional or higher on legacy pricing).
+    /// Requests that fail this plan check return `403`.
+    ///
+    ///
     /// - Remark: HTTP `PATCH /environments/{environmentId}`.
     /// - Remark: Generated from `#/paths//environments/{environmentId}/patch(update-environment)`.
     func updateEnvironment(_ input: Operations.UpdateEnvironment.Input) async throws -> Operations.UpdateEnvironment.Output
@@ -5477,6 +5481,10 @@ extension APIProtocol {
     /// Update environment
     ///
     /// Update the details of the environment with the provided ID.
+    ///
+    /// Enabling environment protection or network isolation requires Pro or higher (Professional or higher on legacy pricing).
+    /// Requests that fail this plan check return `403`.
+    ///
     ///
     /// - Remark: HTTP `PATCH /environments/{environmentId}`.
     /// - Remark: Generated from `#/paths//environments/{environmentId}/patch(update-environment)`.
@@ -13744,6 +13752,8 @@ public enum Components {
             public var protectedStatus: Components.Schemas.ProtectedStatus?
             /// - Remark: Generated from `#/components/schemas/projectPOSTEnvironmentInput/networkIsolationEnabled`.
             public var networkIsolationEnabled: Components.Schemas.NetworkIsolationEnabled?
+            /// IP allow list for this environment. Available to Enterprise and Scale workspaces.
+            ///
             /// - Remark: Generated from `#/components/schemas/projectPOSTEnvironmentInput/ipAllowList`.
             public var ipAllowList: [Components.Schemas.CidrBlockAndDescription]?
             /// Creates a new `ProjectPOSTEnvironmentInput`.
@@ -13752,7 +13762,7 @@ public enum Components {
             ///   - name:
             ///   - protectedStatus:
             ///   - networkIsolationEnabled:
-            ///   - ipAllowList:
+            ///   - ipAllowList: IP allow list for this environment. Available to Enterprise and Scale workspaces.
             public init(
                 name: Swift.String,
                 protectedStatus: Components.Schemas.ProtectedStatus? = nil,
@@ -13781,6 +13791,8 @@ public enum Components {
             public var protectedStatus: Components.Schemas.ProtectedStatus?
             /// - Remark: Generated from `#/components/schemas/environmentPOSTInput/networkIsolationEnabled`.
             public var networkIsolationEnabled: Components.Schemas.NetworkIsolationEnabled?
+            /// IP allow list for this environment. Available to Enterprise and Scale workspaces.
+            ///
             /// - Remark: Generated from `#/components/schemas/environmentPOSTInput/ipAllowList`.
             public var ipAllowList: [Components.Schemas.CidrBlockAndDescription]?
             /// Creates a new `EnvironmentPOSTInput`.
@@ -13790,7 +13802,7 @@ public enum Components {
             ///   - projectId:
             ///   - protectedStatus:
             ///   - networkIsolationEnabled:
-            ///   - ipAllowList:
+            ///   - ipAllowList: IP allow list for this environment. Available to Enterprise and Scale workspaces.
             public init(
                 name: Swift.String,
                 projectId: Swift.String,
@@ -13835,6 +13847,8 @@ public enum Components {
             public var networkIsolationEnabled: Components.Schemas.NetworkIsolationEnabled?
             /// - Remark: Generated from `#/components/schemas/environmentPATCHInput/protectedStatus`.
             public var protectedStatus: Components.Schemas.ProtectedStatus?
+            /// IP allow list for this environment. Available to Enterprise and Scale workspaces.
+            ///
             /// - Remark: Generated from `#/components/schemas/environmentPATCHInput/ipAllowList`.
             public var ipAllowList: [Components.Schemas.CidrBlockAndDescription]?
             /// Creates a new `EnvironmentPATCHInput`.
@@ -13843,7 +13857,7 @@ public enum Components {
             ///   - name:
             ///   - networkIsolationEnabled:
             ///   - protectedStatus:
-            ///   - ipAllowList:
+            ///   - ipAllowList: IP allow list for this environment. Available to Enterprise and Scale workspaces.
             public init(
                 name: Swift.String? = nil,
                 networkIsolationEnabled: Components.Schemas.NetworkIsolationEnabled? = nil,
@@ -79071,6 +79085,10 @@ public enum Operations {
     /// Update environment
     ///
     /// Update the details of the environment with the provided ID.
+    ///
+    /// Enabling environment protection or network isolation requires Pro or higher (Professional or higher on legacy pricing).
+    /// Requests that fail this plan check return `403`.
+    ///
     ///
     /// - Remark: HTTP `PATCH /environments/{environmentId}`.
     /// - Remark: Generated from `#/paths//environments/{environmentId}/patch(update-environment)`.
