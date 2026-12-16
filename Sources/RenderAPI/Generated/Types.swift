@@ -1556,6 +1556,8 @@ public protocol APIProtocol: Sendable {
     ///
     /// Requires the environment to be empty (i.e., it must contain no services or other resources). Otherwise, deletion fails with a `409` response.
     ///
+    /// A project's last environment can't be deleted: deletion fails with a `409` response. Delete the project instead.
+    ///
     /// To delete a non-empty environment, do one of the following:
     /// - First move or delete all contained services and other resources.
     /// - Delete the environment in the [Render Dashboard](https://dashboard.render.com).
@@ -1794,8 +1796,9 @@ public protocol APIProtocol: Sendable {
     func listBuildsInBuildSource(_ input: Operations.ListBuildsInBuildSource.Input) async throws -> Operations.ListBuildsInBuildSource.Output
     /// Trigger a build
     ///
-    /// Start a new build of the build source at the current HEAD of its
-    /// branch, even if an up-to-date build already exists.
+    /// Start a new build of the build source, even if an up-to-date build
+    /// already exists. Builds at the current HEAD of the build source's branch
+    /// unless `commitId` is specified.
     ///
     /// By default, all services linked to the build source with autodeploy enabled
     /// will be deployed. Use `deploy.serviceScope` to override this and choose specific
@@ -5494,6 +5497,8 @@ extension APIProtocol {
     ///
     /// Requires the environment to be empty (i.e., it must contain no services or other resources). Otherwise, deletion fails with a `409` response.
     ///
+    /// A project's last environment can't be deleted: deletion fails with a `409` response. Delete the project instead.
+    ///
     /// To delete a non-empty environment, do one of the following:
     /// - First move or delete all contained services and other resources.
     /// - Delete the environment in the [Render Dashboard](https://dashboard.render.com).
@@ -5956,8 +5961,9 @@ extension APIProtocol {
     }
     /// Trigger a build
     ///
-    /// Start a new build of the build source at the current HEAD of its
-    /// branch, even if an up-to-date build already exists.
+    /// Start a new build of the build source, even if an up-to-date build
+    /// already exists. Builds at the current HEAD of the build source's branch
+    /// unless `commitId` is specified.
     ///
     /// By default, all services linked to the build source with autodeploy enabled
     /// will be deployed. Use `deploy.serviceScope` to override this and choose specific
@@ -12529,6 +12535,10 @@ public enum Components {
             case portNotExposed = "port_not_exposed"
             case portLimitExceeded = "port_limit_exceeded"
             case portRoutingUnavailable = "port_routing_unavailable"
+            case logicalReplicationUnavailable = "logical_replication_unavailable"
+            case replicationSlotLimitReached = "replication_slot_limit_reached"
+            case logicalReplicationOperationInProgress = "logical_replication_operation_in_progress"
+            case maintenanceInProgress = "maintenance_in_progress"
         }
         /// This field has been deprecated. previews.generation should be used in its place.
         ///
@@ -16462,6 +16472,9 @@ public enum Components {
                     case diskUpdated = "disk_updated"
                     case diskDeleted = "disk_deleted"
                     case diskSnapshotRestored = "disk_snapshot_restored"
+                    case edgeCacheDisabled = "edge_cache_disabled"
+                    case edgeCacheEnabled = "edge_cache_enabled"
+                    case edgeCachePurged = "edge_cache_purged"
                     case serviceDiskUsageHigh = "service_disk_usage_high"
                     case serviceDiskUsageRecovered = "service_disk_usage_recovered"
                     case imagePullFailed = "image_pull_failed"
@@ -16489,9 +16502,6 @@ public enum Components {
                     case zeroDowntimeRedeployStarted = "zero_downtime_redeploy_started"
                     case autoDeployDisabled = "auto_deploy_disabled"
                     case autoDeployEnabled = "auto_deploy_enabled"
-                    case edgeCacheEnabled = "edge_cache_enabled"
-                    case edgeCacheDisabled = "edge_cache_disabled"
-                    case edgeCachePurged = "edge_cache_purged"
                     case workflowVersionEnded = "workflow_version_ended"
                     case postgresAvailable = "postgres_available"
                     case postgresBackupCompleted = "postgres_backup_completed"
@@ -16874,21 +16884,37 @@ public enum Components {
             public var id: Swift.String
             /// - Remark: Generated from `#/components/schemas/serviceInstance/createdAt`.
             public var createdAt: Foundation.Date
+            /// The instance's state. One of `PENDING`, `RUNNING`, `SUCCEEDED`, `FAILED` or `UNKNOWN`.
+            ///
+            /// - Remark: Generated from `#/components/schemas/serviceInstance/status`.
+            public var status: Swift.String?
+            /// Whether the instance is passing its readiness checks.
+            ///
+            /// - Remark: Generated from `#/components/schemas/serviceInstance/ready`.
+            public var ready: Swift.Bool?
             /// Creates a new `ServiceInstance`.
             ///
             /// - Parameters:
             ///   - id:
             ///   - createdAt:
+            ///   - status: The instance's state. One of `PENDING`, `RUNNING`, `SUCCEEDED`, `FAILED` or `UNKNOWN`.
+            ///   - ready: Whether the instance is passing its readiness checks.
             public init(
                 id: Swift.String,
-                createdAt: Foundation.Date
+                createdAt: Foundation.Date,
+                status: Swift.String? = nil,
+                ready: Swift.Bool? = nil
             ) {
                 self.id = id
                 self.createdAt = createdAt
+                self.status = status
+                self.ready = ready
             }
             public enum CodingKeys: String, CodingKey {
                 case id
                 case createdAt
+                case status
+                case ready
             }
         }
         /// - Remark: Generated from `#/components/schemas/outboundIps`.
@@ -17416,6 +17442,9 @@ public enum Components {
             case diskUpdated = "disk_updated"
             case diskDeleted = "disk_deleted"
             case diskSnapshotRestored = "disk_snapshot_restored"
+            case edgeCacheDisabled = "edge_cache_disabled"
+            case edgeCacheEnabled = "edge_cache_enabled"
+            case edgeCachePurged = "edge_cache_purged"
             case serviceDiskUsageHigh = "service_disk_usage_high"
             case serviceDiskUsageRecovered = "service_disk_usage_recovered"
             case imagePullFailed = "image_pull_failed"
@@ -17443,9 +17472,6 @@ public enum Components {
             case zeroDowntimeRedeployStarted = "zero_downtime_redeploy_started"
             case autoDeployDisabled = "auto_deploy_disabled"
             case autoDeployEnabled = "auto_deploy_enabled"
-            case edgeCacheEnabled = "edge_cache_enabled"
-            case edgeCacheDisabled = "edge_cache_disabled"
-            case edgeCachePurged = "edge_cache_purged"
             case workflowVersionEnded = "workflow_version_ended"
             case postgresAvailable = "postgres_available"
             case postgresBackupCompleted = "postgres_backup_completed"
@@ -26651,6 +26677,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//owners/{ownerId}/members/get(retrieve-owner-members)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//owners/{ownerId}/members/get(retrieve-owner-members)/responses/404`.
@@ -27793,6 +27842,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//notification-settings/owners/{ownerId}/get(retrieve-owner-notification-settings)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to generate preferred media types as specified by Accept request header.
             ///
             /// - Remark: Generated from `#/paths//notification-settings/owners/{ownerId}/get(retrieve-owner-notification-settings)/responses/406`.
@@ -28135,6 +28207,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//notification-settings/owners/{ownerId}/patch(patch-owner-notification-settings)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to generate preferred media types as specified by Accept request header.
             ///
             /// - Remark: Generated from `#/paths//notification-settings/owners/{ownerId}/patch(patch-owner-notification-settings)/responses/406`.
@@ -28404,6 +28499,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//notification-settings/overrides/get(list-notification-overrides)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -28699,6 +28817,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//notification-settings/overrides/services/{serviceId}/get(retrieve-service-notification-overrides)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -29037,6 +29178,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//notification-settings/overrides/services/{serviceId}/patch(patch-service-notification-overrides)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -31115,6 +31279,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//services/get(list-services)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to generate preferred media types as specified by Accept request header.
             ///
             /// - Remark: Generated from `#/paths//services/get(list-services)/responses/406`.
@@ -31401,6 +31588,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "code402",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//services/post(create-service)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -32654,36 +32864,36 @@ public enum Operations {
             }
         }
         @frozen public enum Output: Sendable, Hashable {
-            public struct Accepted: Sendable, Hashable {
-                /// Creates a new `Accepted`.
+            public struct Ok: Sendable, Hashable {
+                /// Creates a new `Ok`.
                 public init() {}
             }
             /// Cache purge request accepted
             ///
-            /// - Remark: Generated from `#/paths//services/{serviceId}/cache/purge/post(purge-cache)/responses/202`.
+            /// - Remark: Generated from `#/paths//services/{serviceId}/cache/purge/post(purge-cache)/responses/200`.
             ///
-            /// HTTP response code: `202 accepted`.
-            case accepted(Operations.PurgeCache.Output.Accepted)
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.PurgeCache.Output.Ok)
             /// Cache purge request accepted
             ///
-            /// - Remark: Generated from `#/paths//services/{serviceId}/cache/purge/post(purge-cache)/responses/202`.
+            /// - Remark: Generated from `#/paths//services/{serviceId}/cache/purge/post(purge-cache)/responses/200`.
             ///
-            /// HTTP response code: `202 accepted`.
-            public static var accepted: Self {
-                .accepted(.init())
+            /// HTTP response code: `200 ok`.
+            public static var ok: Self {
+                .ok(.init())
             }
-            /// The associated value of the enum case if `self` is `.accepted`.
+            /// The associated value of the enum case if `self` is `.ok`.
             ///
-            /// - Throws: An error if `self` is not `.accepted`.
-            /// - SeeAlso: `.accepted`.
-            public var accepted: Operations.PurgeCache.Output.Accepted {
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.PurgeCache.Output.Ok {
                 get throws {
                     switch self {
-                    case let .accepted(response):
+                    case let .ok(response):
                         return response
                     default:
                         try throwUnexpectedResponseStatus(
-                            expectedStatus: "accepted",
+                            expectedStatus: "ok",
                             response: self
                         )
                     }
@@ -32730,6 +32940,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//services/{serviceId}/cache/purge/post(purge-cache)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -33580,6 +33813,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//services/{serviceId}/deploys/post(create-deploy)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -37681,10 +37937,10 @@ public enum Operations {
             }
         }
         @frozen public enum Output: Sendable, Hashable {
-            public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/services/{serviceId}/secret-files/{envVarKey}/PUT/responses/201/content`.
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/services/{serviceId}/secret-files/{envVarKey}/PUT/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/services/{serviceId}/secret-files/{envVarKey}/PUT/responses/201/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/services/{serviceId}/secret-files/{envVarKey}/PUT/responses/200/content/application\/json`.
                     case json(Components.Schemas.SecretFile)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -37700,33 +37956,33 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.AddOrUpdateSecretFile.Output.Created.Body
-                /// Creates a new `Created`.
+                public var body: Operations.AddOrUpdateSecretFile.Output.Ok.Body
+                /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.AddOrUpdateSecretFile.Output.Created.Body) {
+                public init(body: Operations.AddOrUpdateSecretFile.Output.Ok.Body) {
                     self.body = body
                 }
             }
-            /// Created
+            /// OK. The secret file is created or replaced.
             ///
-            /// - Remark: Generated from `#/paths//services/{serviceId}/secret-files/{envVarKey}/put(add-or-update-secret-file)/responses/201`.
+            /// - Remark: Generated from `#/paths//services/{serviceId}/secret-files/{envVarKey}/put(add-or-update-secret-file)/responses/200`.
             ///
-            /// HTTP response code: `201 created`.
-            case created(Operations.AddOrUpdateSecretFile.Output.Created)
-            /// The associated value of the enum case if `self` is `.created`.
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.AddOrUpdateSecretFile.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
             ///
-            /// - Throws: An error if `self` is not `.created`.
-            /// - SeeAlso: `.created`.
-            public var created: Operations.AddOrUpdateSecretFile.Output.Created {
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.AddOrUpdateSecretFile.Output.Ok {
                 get throws {
                     switch self {
-                    case let .created(response):
+                    case let .ok(response):
                         return response
                     default:
                         try throwUnexpectedResponseStatus(
-                            expectedStatus: "created",
+                            expectedStatus: "ok",
                             response: self
                         )
                     }
@@ -38333,6 +38589,9 @@ public enum Operations {
                     case diskUpdated = "disk_updated"
                     case diskDeleted = "disk_deleted"
                     case diskSnapshotRestored = "disk_snapshot_restored"
+                    case edgeCacheDisabled = "edge_cache_disabled"
+                    case edgeCacheEnabled = "edge_cache_enabled"
+                    case edgeCachePurged = "edge_cache_purged"
                     case serviceDiskUsageHigh = "service_disk_usage_high"
                     case serviceDiskUsageRecovered = "service_disk_usage_recovered"
                     case imagePullFailed = "image_pull_failed"
@@ -38360,9 +38619,6 @@ public enum Operations {
                     case zeroDowntimeRedeployStarted = "zero_downtime_redeploy_started"
                     case autoDeployDisabled = "auto_deploy_disabled"
                     case autoDeployEnabled = "auto_deploy_enabled"
-                    case edgeCacheEnabled = "edge_cache_enabled"
-                    case edgeCacheDisabled = "edge_cache_disabled"
-                    case edgeCachePurged = "edge_cache_purged"
                     case workflowVersionEnded = "workflow_version_ended"
                     case postgresAvailable = "postgres_available"
                     case postgresBackupCompleted = "postgres_backup_completed"
@@ -38837,6 +39093,29 @@ public enum Operations {
                     }
                 }
             }
+            /// The request could not be understood by the server.
+            ///
+            /// - Remark: Generated from `#/paths//services/{serviceId}/headers/get(list-headers)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Components.Responses._400BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            public var badRequest: Components.Responses._400BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Authorization information is missing or invalid.
             ///
             /// - Remark: Generated from `#/paths//services/{serviceId}/headers/get(list-headers)/responses/401`.
@@ -38901,29 +39180,6 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Unable to generate preferred media types as specified by Accept request header.
-            ///
-            /// - Remark: Generated from `#/paths//services/{serviceId}/headers/get(list-headers)/responses/406`.
-            ///
-            /// HTTP response code: `406 notAcceptable`.
-            case notAcceptable(Components.Responses._406NotAcceptable)
-            /// The associated value of the enum case if `self` is `.notAcceptable`.
-            ///
-            /// - Throws: An error if `self` is not `.notAcceptable`.
-            /// - SeeAlso: `.notAcceptable`.
-            public var notAcceptable: Components.Responses._406NotAcceptable {
-                get throws {
-                    switch self {
-                    case let .notAcceptable(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "notAcceptable",
                             response: self
                         )
                     }
@@ -39118,28 +39374,13 @@ public enum Operations {
             public struct Created: Sendable, Hashable {
                 /// - Remark: Generated from `#/paths/services/{serviceId}/headers/POST/responses/201/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/services/{serviceId}/headers/POST/responses/201/content/json`.
-                    public struct JsonPayload: Codable, Hashable, Sendable {
-                        /// - Remark: Generated from `#/paths/services/{serviceId}/headers/POST/responses/201/content/json/headers`.
-                        public var headers: Components.Schemas.Header?
-                        /// Creates a new `JsonPayload`.
-                        ///
-                        /// - Parameters:
-                        ///   - headers:
-                        public init(headers: Components.Schemas.Header? = nil) {
-                            self.headers = headers
-                        }
-                        public enum CodingKeys: String, CodingKey {
-                            case headers
-                        }
-                    }
                     /// - Remark: Generated from `#/paths/services/{serviceId}/headers/POST/responses/201/content/application\/json`.
-                    case json(Operations.AddHeaders.Output.Created.Body.JsonPayload)
+                    case json(Components.Schemas.Header)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
                     /// - Throws: An error if `self` is not `.json`.
                     /// - SeeAlso: `.json`.
-                    public var json: Operations.AddHeaders.Output.Created.Body.JsonPayload {
+                    public var json: Components.Schemas.Header {
                         get throws {
                             switch self {
                             case let .json(body):
@@ -39176,6 +39417,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "created",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// The request could not be understood by the server.
+            ///
+            /// - Remark: Generated from `#/paths//services/{serviceId}/headers/post(add-headers)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Components.Responses._400BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            public var badRequest: Components.Responses._400BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
                             response: self
                         )
                     }
@@ -39245,29 +39509,6 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Unable to generate preferred media types as specified by Accept request header.
-            ///
-            /// - Remark: Generated from `#/paths//services/{serviceId}/headers/post(add-headers)/responses/406`.
-            ///
-            /// HTTP response code: `406 notAcceptable`.
-            case notAcceptable(Components.Responses._406NotAcceptable)
-            /// The associated value of the enum case if `self` is `.notAcceptable`.
-            ///
-            /// - Throws: An error if `self` is not `.notAcceptable`.
-            /// - SeeAlso: `.notAcceptable`.
-            public var notAcceptable: Components.Responses._406NotAcceptable {
-                get throws {
-                    switch self {
-                    case let .notAcceptable(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "notAcceptable",
                             response: self
                         )
                     }
@@ -39604,29 +39845,6 @@ public enum Operations {
                     }
                 }
             }
-            /// Unable to generate preferred media types as specified by Accept request header.
-            ///
-            /// - Remark: Generated from `#/paths//services/{serviceId}/headers/put(update-headers)/responses/406`.
-            ///
-            /// HTTP response code: `406 notAcceptable`.
-            case notAcceptable(Components.Responses._406NotAcceptable)
-            /// The associated value of the enum case if `self` is `.notAcceptable`.
-            ///
-            /// - Throws: An error if `self` is not `.notAcceptable`.
-            /// - SeeAlso: `.notAcceptable`.
-            public var notAcceptable: Components.Responses._406NotAcceptable {
-                get throws {
-                    switch self {
-                    case let .notAcceptable(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "notAcceptable",
-                            response: self
-                        )
-                    }
-                }
-            }
             /// The requested resource is no longer available.
             ///
             /// - Remark: Generated from `#/paths//services/{serviceId}/headers/put(update-headers)/responses/410`.
@@ -39848,6 +40066,29 @@ public enum Operations {
                     }
                 }
             }
+            /// The request could not be understood by the server.
+            ///
+            /// - Remark: Generated from `#/paths//services/{serviceId}/headers/{headerId}/delete(delete-header)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Components.Responses._400BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            public var badRequest: Components.Responses._400BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Authorization information is missing or invalid.
             ///
             /// - Remark: Generated from `#/paths//services/{serviceId}/headers/{headerId}/delete(delete-header)/responses/401`.
@@ -39912,29 +40153,6 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Unable to generate preferred media types as specified by Accept request header.
-            ///
-            /// - Remark: Generated from `#/paths//services/{serviceId}/headers/{headerId}/delete(delete-header)/responses/406`.
-            ///
-            /// HTTP response code: `406 notAcceptable`.
-            case notAcceptable(Components.Responses._406NotAcceptable)
-            /// The associated value of the enum case if `self` is `.notAcceptable`.
-            ///
-            /// - Throws: An error if `self` is not `.notAcceptable`.
-            /// - SeeAlso: `.notAcceptable`.
-            public var notAcceptable: Components.Responses._406NotAcceptable {
-                get throws {
-                    switch self {
-                    case let .notAcceptable(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "notAcceptable",
                             response: self
                         )
                     }
@@ -40223,6 +40441,29 @@ public enum Operations {
                     }
                 }
             }
+            /// The request could not be understood by the server.
+            ///
+            /// - Remark: Generated from `#/paths//services/{serviceId}/routes/get(list-routes)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Components.Responses._400BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            public var badRequest: Components.Responses._400BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Authorization information is missing or invalid.
             ///
             /// - Remark: Generated from `#/paths//services/{serviceId}/routes/get(list-routes)/responses/401`.
@@ -40287,29 +40528,6 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Unable to generate preferred media types as specified by Accept request header.
-            ///
-            /// - Remark: Generated from `#/paths//services/{serviceId}/routes/get(list-routes)/responses/406`.
-            ///
-            /// HTTP response code: `406 notAcceptable`.
-            case notAcceptable(Components.Responses._406NotAcceptable)
-            /// The associated value of the enum case if `self` is `.notAcceptable`.
-            ///
-            /// - Throws: An error if `self` is not `.notAcceptable`.
-            /// - SeeAlso: `.notAcceptable`.
-            public var notAcceptable: Components.Responses._406NotAcceptable {
-                get throws {
-                    switch self {
-                    case let .notAcceptable(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "notAcceptable",
                             response: self
                         )
                     }
@@ -40639,29 +40857,6 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Unable to generate preferred media types as specified by Accept request header.
-            ///
-            /// - Remark: Generated from `#/paths//services/{serviceId}/routes/post(add-route)/responses/406`.
-            ///
-            /// HTTP response code: `406 notAcceptable`.
-            case notAcceptable(Components.Responses._406NotAcceptable)
-            /// The associated value of the enum case if `self` is `.notAcceptable`.
-            ///
-            /// - Throws: An error if `self` is not `.notAcceptable`.
-            /// - SeeAlso: `.notAcceptable`.
-            public var notAcceptable: Components.Responses._406NotAcceptable {
-                get throws {
-                    switch self {
-                    case let .notAcceptable(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "notAcceptable",
                             response: self
                         )
                     }
@@ -41000,29 +41195,6 @@ public enum Operations {
                     }
                 }
             }
-            /// Unable to generate preferred media types as specified by Accept request header.
-            ///
-            /// - Remark: Generated from `#/paths//services/{serviceId}/routes/put(put-routes)/responses/406`.
-            ///
-            /// HTTP response code: `406 notAcceptable`.
-            case notAcceptable(Components.Responses._406NotAcceptable)
-            /// The associated value of the enum case if `self` is `.notAcceptable`.
-            ///
-            /// - Throws: An error if `self` is not `.notAcceptable`.
-            /// - SeeAlso: `.notAcceptable`.
-            public var notAcceptable: Components.Responses._406NotAcceptable {
-                get throws {
-                    switch self {
-                    case let .notAcceptable(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "notAcceptable",
-                            response: self
-                        )
-                    }
-                }
-            }
             /// The requested resource is no longer available.
             ///
             /// - Remark: Generated from `#/paths//services/{serviceId}/routes/put(put-routes)/responses/410`.
@@ -41225,28 +41397,13 @@ public enum Operations {
             public struct Ok: Sendable, Hashable {
                 /// - Remark: Generated from `#/paths/services/{serviceId}/routes/{routeId}/PATCH/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/services/{serviceId}/routes/{routeId}/PATCH/responses/200/content/json`.
-                    public struct JsonPayload: Codable, Hashable, Sendable {
-                        /// - Remark: Generated from `#/paths/services/{serviceId}/routes/{routeId}/PATCH/responses/200/content/json/headers`.
-                        public var headers: Components.Schemas.Route?
-                        /// Creates a new `JsonPayload`.
-                        ///
-                        /// - Parameters:
-                        ///   - headers:
-                        public init(headers: Components.Schemas.Route? = nil) {
-                            self.headers = headers
-                        }
-                        public enum CodingKeys: String, CodingKey {
-                            case headers
-                        }
-                    }
                     /// - Remark: Generated from `#/paths/services/{serviceId}/routes/{routeId}/PATCH/responses/200/content/application\/json`.
-                    case json(Operations.PatchRoute.Output.Ok.Body.JsonPayload)
+                    case json(Components.Schemas.Route)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
                     /// - Throws: An error if `self` is not `.json`.
                     /// - SeeAlso: `.json`.
-                    public var json: Operations.PatchRoute.Output.Ok.Body.JsonPayload {
+                    public var json: Components.Schemas.Route {
                         get throws {
                             switch self {
                             case let .json(body):
@@ -41283,6 +41440,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "ok",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// The request could not be understood by the server.
+            ///
+            /// - Remark: Generated from `#/paths//services/{serviceId}/routes/{routeId}/patch(patch-route)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Components.Responses._400BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            public var badRequest: Components.Responses._400BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
                             response: self
                         )
                     }
@@ -41352,29 +41532,6 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Unable to generate preferred media types as specified by Accept request header.
-            ///
-            /// - Remark: Generated from `#/paths//services/{serviceId}/routes/{routeId}/patch(patch-route)/responses/406`.
-            ///
-            /// HTTP response code: `406 notAcceptable`.
-            case notAcceptable(Components.Responses._406NotAcceptable)
-            /// The associated value of the enum case if `self` is `.notAcceptable`.
-            ///
-            /// - Throws: An error if `self` is not `.notAcceptable`.
-            /// - SeeAlso: `.notAcceptable`.
-            public var notAcceptable: Components.Responses._406NotAcceptable {
-                get throws {
-                    switch self {
-                    case let .notAcceptable(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "notAcceptable",
                             response: self
                         )
                     }
@@ -41601,6 +41758,29 @@ public enum Operations {
                     }
                 }
             }
+            /// The request could not be understood by the server.
+            ///
+            /// - Remark: Generated from `#/paths//services/{serviceId}/routes/{routeId}/delete(delete-route)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Components.Responses._400BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            public var badRequest: Components.Responses._400BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Authorization information is missing or invalid.
             ///
             /// - Remark: Generated from `#/paths//services/{serviceId}/routes/{routeId}/delete(delete-route)/responses/401`.
@@ -41665,29 +41845,6 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
-                            response: self
-                        )
-                    }
-                }
-            }
-            /// Unable to generate preferred media types as specified by Accept request header.
-            ///
-            /// - Remark: Generated from `#/paths//services/{serviceId}/routes/{routeId}/delete(delete-route)/responses/406`.
-            ///
-            /// HTTP response code: `406 notAcceptable`.
-            case notAcceptable(Components.Responses._406NotAcceptable)
-            /// The associated value of the enum case if `self` is `.notAcceptable`.
-            ///
-            /// - Throws: An error if `self` is not `.notAcceptable`.
-            /// - SeeAlso: `.notAcceptable`.
-            public var notAcceptable: Components.Responses._406NotAcceptable {
-                get throws {
-                    switch self {
-                    case let .notAcceptable(response):
-                        return response
-                    default:
-                        try throwUnexpectedResponseStatus(
-                            expectedStatus: "notAcceptable",
                             response: self
                         )
                     }
@@ -45955,10 +46112,10 @@ public enum Operations {
             }
         }
         @frozen public enum Output: Sendable, Hashable {
-            public struct Ok: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/services/{serviceId}/preview/POST/responses/200/content`.
+            public struct Created: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/services/{serviceId}/preview/POST/responses/201/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/services/{serviceId}/preview/POST/responses/200/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/services/{serviceId}/preview/POST/responses/201/content/application\/json`.
                     case json(Components.Schemas.ServiceAndDeploy)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -45974,33 +46131,33 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.PreviewService.Output.Ok.Body
-                /// Creates a new `Ok`.
+                public var body: Operations.PreviewService.Output.Created.Body
+                /// Creates a new `Created`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.PreviewService.Output.Ok.Body) {
+                public init(body: Operations.PreviewService.Output.Created.Body) {
                     self.body = body
                 }
             }
             /// Created
             ///
-            /// - Remark: Generated from `#/paths//services/{serviceId}/preview/post(preview-service)/responses/200`.
+            /// - Remark: Generated from `#/paths//services/{serviceId}/preview/post(preview-service)/responses/201`.
             ///
-            /// HTTP response code: `200 ok`.
-            case ok(Operations.PreviewService.Output.Ok)
-            /// The associated value of the enum case if `self` is `.ok`.
+            /// HTTP response code: `201 created`.
+            case created(Operations.PreviewService.Output.Created)
+            /// The associated value of the enum case if `self` is `.created`.
             ///
-            /// - Throws: An error if `self` is not `.ok`.
-            /// - SeeAlso: `.ok`.
-            public var ok: Operations.PreviewService.Output.Ok {
+            /// - Throws: An error if `self` is not `.created`.
+            /// - SeeAlso: `.created`.
+            public var created: Operations.PreviewService.Output.Created {
                 get throws {
                     switch self {
-                    case let .ok(response):
+                    case let .created(response):
                         return response
                     default:
                         try throwUnexpectedResponseStatus(
-                            expectedStatus: "ok",
+                            expectedStatus: "created",
                             response: self
                         )
                     }
@@ -46435,6 +46592,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//services/{serviceId}/jobs/get(list-job)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//services/{serviceId}/jobs/get(list-job)/responses/404`.
@@ -46802,6 +46982,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//services/{serviceId}/jobs/post(post-job)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//services/{serviceId}/jobs/post(post-job)/responses/404`.
@@ -47141,6 +47344,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//services/{serviceId}/jobs/{jobId}/get(retrieve-job)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -47490,6 +47716,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//services/{serviceId}/jobs/{jobId}/cancel/post(cancel-job)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//services/{serviceId}/jobs/{jobId}/cancel/post(cancel-job)/responses/404`.
@@ -47717,6 +47966,29 @@ public enum Operations {
                     }
                 }
             }
+            /// The request could not be understood by the server.
+            ///
+            /// - Remark: Generated from `#/paths//services/{serviceId}/instances/get(list-instances)/responses/400`.
+            ///
+            /// HTTP response code: `400 badRequest`.
+            case badRequest(Components.Responses._400BadRequest)
+            /// The associated value of the enum case if `self` is `.badRequest`.
+            ///
+            /// - Throws: An error if `self` is not `.badRequest`.
+            /// - SeeAlso: `.badRequest`.
+            public var badRequest: Components.Responses._400BadRequest {
+                get throws {
+                    switch self {
+                    case let .badRequest(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Authorization information is missing or invalid.
             ///
             /// - Remark: Generated from `#/paths//services/{serviceId}/instances/get(list-instances)/responses/401`.
@@ -47735,6 +48007,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//services/{serviceId}/instances/get(list-instances)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -48289,6 +48584,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//cron-jobs/{cronJobId}/runs/post(run-cron-job)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to generate preferred media types as specified by Accept request header.
             ///
             /// - Remark: Generated from `#/paths//cron-jobs/{cronJobId}/runs/post(run-cron-job)/responses/406`.
@@ -48518,6 +48836,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//cron-jobs/{cronJobId}/runs/delete(cancel-cron-job-run)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -51714,6 +52055,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//logs/streams/owner/{ownerId}/delete(delete-owner-log-stream)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//logs/streams/owner/{ownerId}/delete(delete-owner-log-stream)/responses/404`.
@@ -53207,6 +53571,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//logs/streams/resource/{resourceId}/delete(delete-resource-log-stream)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//logs/streams/resource/{resourceId}/delete(delete-resource-log-stream)/responses/404`.
@@ -53527,6 +53914,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics-stream/{ownerId}/get(getOwnerMetricsStream)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics-stream/{ownerId}/get(getOwnerMetricsStream)/responses/500`.
@@ -53800,6 +54213,55 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//metrics-stream/{ownerId}/put(upsertOwnerMetricsStream)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics-stream/{ownerId}/put(upsertOwnerMetricsStream)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics-stream/{ownerId}/put(upsertOwnerMetricsStream)/responses/500`.
@@ -53962,6 +54424,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//metrics-stream/{ownerId}/delete(deleteOwnerMetricsStream)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             public struct NotFound: Sendable, Hashable {
                 /// Creates a new `NotFound`.
                 public init() {}
@@ -53992,6 +54477,32 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics-stream/{ownerId}/delete(deleteOwnerMetricsStream)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
                             response: self
                         )
                     }
@@ -54377,6 +54888,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/cpu/get(get-cpu)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics/cpu/get(get-cpu)/responses/500`.
@@ -54739,6 +55276,32 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/cpu-limit/get(get-cpu-limit)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
                             response: self
                         )
                     }
@@ -55111,6 +55674,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/cpu-target/get(get-cpu-target)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics/cpu-target/get(get-cpu-target)/responses/500`.
@@ -55473,6 +56062,32 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/memory/get(get-memory)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
                             response: self
                         )
                     }
@@ -55845,6 +56460,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/memory-limit/get(get-memory-limit)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics/memory-limit/get(get-memory-limit)/responses/500`.
@@ -56207,6 +56848,32 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/memory-target/get(get-memory-target)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
                             response: self
                         )
                     }
@@ -56598,6 +57265,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/http-requests/get(get-http-requests)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics/http-requests/get(get-http-requests)/responses/500`.
@@ -56979,6 +57672,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/http-latency/get(get-http-latency)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics/http-latency/get(get-http-latency)/responses/500`.
@@ -57327,6 +58046,32 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/bandwidth/get(get-bandwidth)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
                             response: self
                         )
                     }
@@ -57721,6 +58466,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/bandwidth-sources/get(get-bandwidth-sources)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics/bandwidth-sources/get(get-bandwidth-sources)/responses/500`.
@@ -58076,6 +58847,32 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/disk-usage/get(get-disk-usage)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
                             response: self
                         )
                     }
@@ -58441,6 +59238,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/disk-capacity/get(get-disk-capacity)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics/disk-capacity/get(get-disk-capacity)/responses/500`.
@@ -58801,6 +59624,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/instance-count/get(get-instance-count)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics/instance-count/get(get-instance-count)/responses/500`.
@@ -59153,6 +60002,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/active-connections/get(get-active-connections)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics/active-connections/get(get-active-connections)/responses/500`.
@@ -59459,6 +60334,32 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/postgres-load/get(get-postgres-load)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
                             response: self
                         )
                     }
@@ -59819,6 +60720,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/replication-lag/get(get-replication-lag)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics/replication-lag/get(get-replication-lag)/responses/500`.
@@ -60126,6 +61053,32 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/postgres-replication-slot-lag/get(get-postgres-replication-slot-lag)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
                             response: self
                         )
                     }
@@ -60442,6 +61395,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/postgres-replication-slot-retained-wal/get(get-postgres-replication-slot-retained-wal)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics/postgres-replication-slot-retained-wal/get(get-postgres-replication-slot-retained-wal)/responses/500`.
@@ -60749,6 +61728,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/postgres-replication-slot-active/get(get-postgres-replication-slot-active)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics/postgres-replication-slot-active/get(get-postgres-replication-slot-active)/responses/500`.
@@ -61050,6 +62055,32 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/postgres-database-size/get(get-postgres-database-size)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
                             response: self
                         )
                     }
@@ -61362,6 +62393,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/postgres-transaction-id-exhaustion/get(get-postgres-transaction-id-exhaustion)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics/postgres-transaction-id-exhaustion/get(get-postgres-transaction-id-exhaustion)/responses/500`.
@@ -61668,6 +62725,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/postgres-transaction-id-exhaustion-limit/get(get-postgres-transaction-id-exhaustion-limit)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics/postgres-transaction-id-exhaustion-limit/get(get-postgres-transaction-id-exhaustion-limit)/responses/500`.
@@ -61957,6 +63040,32 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/filters/application/get(list-application-filter-values)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
                             response: self
                         )
                     }
@@ -62263,6 +63372,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/filters/http/get(list-http-filter-values)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics/filters/http/get(list-http-filter-values)/responses/500`.
@@ -62525,6 +63660,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/filters/path/get(list-path-filter-values)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics/filters/path/get(list-path-filter-values)/responses/500`.
@@ -62543,6 +63704,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "internalServerError",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Server currently unavailable.
+            ///
+            /// - Remark: Generated from `#/paths//metrics/filters/path/get(list-path-filter-values)/responses/503`.
+            ///
+            /// HTTP response code: `503 serviceUnavailable`.
+            case serviceUnavailable(Components.Responses._503ServiceUnavailable)
+            /// The associated value of the enum case if `self` is `.serviceUnavailable`.
+            ///
+            /// - Throws: An error if `self` is not `.serviceUnavailable`.
+            /// - SeeAlso: `.serviceUnavailable`.
+            public var serviceUnavailable: Components.Responses._503ServiceUnavailable {
+                get throws {
+                    switch self {
+                    case let .serviceUnavailable(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "serviceUnavailable",
                             response: self
                         )
                     }
@@ -62836,6 +64020,32 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/task-runs-queued/get(get-task-runs-queued)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
                             response: self
                         )
                     }
@@ -63180,6 +64390,32 @@ public enum Operations {
                     }
                 }
             }
+            /// Rate limit has been surpassed.
+            ///
+            /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
+            ///
+            ///
+            /// - Remark: Generated from `#/paths//metrics/task-runs-completed/get(get-task-runs-completed)/responses/429`.
+            ///
+            /// HTTP response code: `429 tooManyRequests`.
+            case tooManyRequests(Components.Responses._429RateLimit)
+            /// The associated value of the enum case if `self` is `.tooManyRequests`.
+            ///
+            /// - Throws: An error if `self` is not `.tooManyRequests`.
+            /// - SeeAlso: `.tooManyRequests`.
+            public var tooManyRequests: Components.Responses._429RateLimit {
+                get throws {
+                    switch self {
+                    case let .tooManyRequests(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "tooManyRequests",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// An unexpected server error has occurred.
             ///
             /// - Remark: Generated from `#/paths//metrics/task-runs-completed/get(get-task-runs-completed)/responses/500`.
@@ -63442,6 +64678,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//key-value/get(list-key-value)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -63735,6 +64994,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//key-value/post(create-key-value)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//key-value/post(create-key-value)/responses/404`.
@@ -64002,6 +65284,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//key-value/{redisId}/get(retrieve-key-value)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -64288,6 +65593,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//key-value/{redisId}/patch(update-key-value)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//key-value/{redisId}/patch(update-key-value)/responses/404`.
@@ -64567,6 +65895,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//key-value/{redisId}/delete(delete-key-value)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//key-value/{redisId}/delete(delete-key-value)/responses/404`.
@@ -64834,6 +66185,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//key-value/{redisId}/connection-info/get(retrieve-key-value-connection-info)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -65829,6 +67203,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//redis/get(list-redis)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//redis/get(list-redis)/responses/404`.
@@ -66117,6 +67514,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//redis/post(create-redis)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//redis/post(create-redis)/responses/404`.
@@ -66384,6 +67804,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//redis/{redisId}/get(retrieve-redis)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -66670,6 +68113,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//redis/{redisId}/patch(update-redis)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//redis/{redisId}/patch(update-redis)/responses/404`.
@@ -66949,6 +68415,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//redis/{redisId}/delete(delete-redis)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//redis/{redisId}/delete(delete-redis)/responses/404`.
@@ -67217,6 +68706,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//redis/{redisId}/connection-info/get(retrieve-redis-connection-info)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -68232,6 +69744,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//postgres/get(list-postgres)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//postgres/get(list-postgres)/responses/404`.
@@ -68520,6 +70055,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//postgres/post(create-postgres)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//postgres/post(create-postgres)/responses/404`.
@@ -68787,6 +70345,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//postgres/{postgresId}/get(retrieve-postgres)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -69073,6 +70654,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//postgres/{postgresId}/patch(update-postgres)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//postgres/{postgresId}/patch(update-postgres)/responses/404`.
@@ -69353,6 +70957,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//postgres/{postgresId}/delete(delete-postgres)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//postgres/{postgresId}/delete(delete-postgres)/responses/404`.
@@ -69620,6 +71247,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//postgres/{postgresId}/connection-info/get(retrieve-postgres-connection-info)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -69917,6 +71567,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//postgres/{postgresId}/recovery/get(retrieve-postgres-recovery-info)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -71936,6 +73609,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//postgres/{postgresId}/export/get(list-postgres-export)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//postgres/{postgresId}/export/get(list-postgres-export)/responses/404`.
@@ -72570,6 +74266,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//postgres/{postgresId}/credentials/get(list-postgres-users)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//postgres/{postgresId}/credentials/get(list-postgres-users)/responses/404`.
@@ -72771,36 +74490,36 @@ public enum Operations {
             }
         }
         @frozen public enum Output: Sendable, Hashable {
-            public struct Accepted: Sendable, Hashable {
-                /// Creates a new `Accepted`.
+            public struct Created: Sendable, Hashable {
+                /// Creates a new `Created`.
                 public init() {}
             }
-            /// PostgreSQL user created successfully
+            /// PostgreSQL user created successfully. The response body is an empty object; list the credentials to read the new user.
             ///
-            /// - Remark: Generated from `#/paths//postgres/{postgresId}/credentials/post(create-postgres-user)/responses/202`.
+            /// - Remark: Generated from `#/paths//postgres/{postgresId}/credentials/post(create-postgres-user)/responses/201`.
             ///
-            /// HTTP response code: `202 accepted`.
-            case accepted(Operations.CreatePostgresUser.Output.Accepted)
-            /// PostgreSQL user created successfully
+            /// HTTP response code: `201 created`.
+            case created(Operations.CreatePostgresUser.Output.Created)
+            /// PostgreSQL user created successfully. The response body is an empty object; list the credentials to read the new user.
             ///
-            /// - Remark: Generated from `#/paths//postgres/{postgresId}/credentials/post(create-postgres-user)/responses/202`.
+            /// - Remark: Generated from `#/paths//postgres/{postgresId}/credentials/post(create-postgres-user)/responses/201`.
             ///
-            /// HTTP response code: `202 accepted`.
-            public static var accepted: Self {
-                .accepted(.init())
+            /// HTTP response code: `201 created`.
+            public static var created: Self {
+                .created(.init())
             }
-            /// The associated value of the enum case if `self` is `.accepted`.
+            /// The associated value of the enum case if `self` is `.created`.
             ///
-            /// - Throws: An error if `self` is not `.accepted`.
-            /// - SeeAlso: `.accepted`.
-            public var accepted: Operations.CreatePostgresUser.Output.Accepted {
+            /// - Throws: An error if `self` is not `.created`.
+            /// - SeeAlso: `.created`.
+            public var created: Operations.CreatePostgresUser.Output.Created {
                 get throws {
                     switch self {
-                    case let .accepted(response):
+                    case let .created(response):
                         return response
                     default:
                         try throwUnexpectedResponseStatus(
-                            expectedStatus: "accepted",
+                            expectedStatus: "created",
                             response: self
                         )
                     }
@@ -73103,36 +74822,36 @@ public enum Operations {
             }
         }
         @frozen public enum Output: Sendable, Hashable {
-            public struct Ok: Sendable, Hashable {
-                /// Creates a new `Ok`.
+            public struct NoContent: Sendable, Hashable {
+                /// Creates a new `NoContent`.
                 public init() {}
             }
             /// PostgreSQL user deleted
             ///
-            /// - Remark: Generated from `#/paths//postgres/{postgresId}/credentials/{username}/delete(delete-postgres-user)/responses/200`.
+            /// - Remark: Generated from `#/paths//postgres/{postgresId}/credentials/{username}/delete(delete-postgres-user)/responses/204`.
             ///
-            /// HTTP response code: `200 ok`.
-            case ok(Operations.DeletePostgresUser.Output.Ok)
+            /// HTTP response code: `204 noContent`.
+            case noContent(Operations.DeletePostgresUser.Output.NoContent)
             /// PostgreSQL user deleted
             ///
-            /// - Remark: Generated from `#/paths//postgres/{postgresId}/credentials/{username}/delete(delete-postgres-user)/responses/200`.
+            /// - Remark: Generated from `#/paths//postgres/{postgresId}/credentials/{username}/delete(delete-postgres-user)/responses/204`.
             ///
-            /// HTTP response code: `200 ok`.
-            public static var ok: Self {
-                .ok(.init())
+            /// HTTP response code: `204 noContent`.
+            public static var noContent: Self {
+                .noContent(.init())
             }
-            /// The associated value of the enum case if `self` is `.ok`.
+            /// The associated value of the enum case if `self` is `.noContent`.
             ///
-            /// - Throws: An error if `self` is not `.ok`.
-            /// - SeeAlso: `.ok`.
-            public var ok: Operations.DeletePostgresUser.Output.Ok {
+            /// - Throws: An error if `self` is not `.noContent`.
+            /// - SeeAlso: `.noContent`.
+            public var noContent: Operations.DeletePostgresUser.Output.NoContent {
                 get throws {
                     switch self {
-                    case let .ok(response):
+                    case let .noContent(response):
                         return response
                     default:
                         try throwUnexpectedResponseStatus(
-                            expectedStatus: "ok",
+                            expectedStatus: "noContent",
                             response: self
                         )
                     }
@@ -73179,6 +74898,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//postgres/{postgresId}/credentials/{username}/delete(delete-postgres-user)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -73563,6 +75305,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//postgres/{postgresId}/query/processes/get(list-postgres-processes)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -73984,6 +75749,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//postgres/{postgresId}/query/top-queries/get(list-postgres-top-queries)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//postgres/{postgresId}/query/top-queries/get(list-postgres-top-queries)/responses/404`.
@@ -74316,6 +76104,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//postgres/{postgresId}/query/sizes/get(list-postgres-sizes)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//postgres/{postgresId}/query/sizes/get(list-postgres-sizes)/responses/404`.
@@ -74637,6 +76448,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//postgres/{postgresId}/query/table-scans/get(list-postgres-table-scans)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -74967,6 +76801,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//projects/get(list-projects)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//projects/get(list-projects)/responses/404`.
@@ -75227,6 +77084,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//projects/post(create-project)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -75499,6 +77379,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//projects/{projectId}/get(retrieve-project)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -75787,6 +77690,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//projects/{projectId}/patch(update-project)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//projects/{projectId}/patch(update-project)/responses/404`.
@@ -76044,6 +77970,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//projects/{projectId}/delete(delete-project)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -76388,6 +78337,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//environments/get(list-environments)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//environments/get(list-environments)/responses/404`.
@@ -76648,6 +78620,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//environments/post(create-environment)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -76919,6 +78914,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//environments/{environmentId}/get(retrieve-environment)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -77204,6 +79222,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//environments/{environmentId}/patch(update-environment)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//environments/{environmentId}/patch(update-environment)/responses/404`.
@@ -77336,6 +79377,8 @@ public enum Operations {
     ///
     /// Requires the environment to be empty (i.e., it must contain no services or other resources). Otherwise, deletion fails with a `409` response.
     ///
+    /// A project's last environment can't be deleted: deletion fails with a `409` response. Delete the project instead.
+    ///
     /// To delete a non-empty environment, do one of the following:
     /// - First move or delete all contained services and other resources.
     /// - Delete the environment in the [Render Dashboard](https://dashboard.render.com).
@@ -77466,6 +79509,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//environments/{environmentId}/delete(delete-environment)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//environments/{environmentId}/delete(delete-environment)/responses/404`.
@@ -77484,6 +79550,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "notFound",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// The current state of the resource conflicts with this request.
+            ///
+            /// - Remark: Generated from `#/paths//environments/{environmentId}/delete(delete-environment)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Components.Responses._409Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            public var conflict: Components.Responses._409Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
                             response: self
                         )
                     }
@@ -77742,6 +79831,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//environments/{environmentId}/resources/post(add-resources-to-environment)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -78068,6 +80180,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//environments/{environmentId}/resources/delete(remove-resources-from-environment)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -78405,6 +80540,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//env-groups/get(list-env-groups)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//env-groups/get(list-env-groups)/responses/404`.
@@ -78665,6 +80823,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//env-groups/post(create-env-group)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -78939,6 +81120,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/get(retrieve-env-group)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -79224,6 +81428,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/patch(update-env-group)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/patch(update-env-group)/responses/404`.
@@ -79474,6 +81701,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/delete(delete-env-group)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -79764,6 +82014,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/services/{serviceId}/post(link-service-to-env-group)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/services/{serviceId}/post(link-service-to-env-group)/responses/404`.
@@ -79948,36 +82221,52 @@ public enum Operations {
             }
         }
         @frozen public enum Output: Sendable, Hashable {
-            public struct NoContent: Sendable, Hashable {
-                /// Creates a new `NoContent`.
-                public init() {}
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/env-groups/{envGroupId}/services/{serviceId}/DELETE/responses/200/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/env-groups/{envGroupId}/services/{serviceId}/DELETE/responses/200/content/application\/json`.
+                    case json(Components.Schemas.EnvGroup)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas.EnvGroup {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.UnlinkServiceFromEnvGroup.Output.Ok.Body
+                /// Creates a new `Ok`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.UnlinkServiceFromEnvGroup.Output.Ok.Body) {
+                    self.body = body
+                }
             }
-            /// service unlinked from environment group
+            /// Service unlinked from the environment group. Returns the updated environment group.
             ///
-            /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/services/{serviceId}/delete(unlink-service-from-env-group)/responses/204`.
+            /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/services/{serviceId}/delete(unlink-service-from-env-group)/responses/200`.
             ///
-            /// HTTP response code: `204 noContent`.
-            case noContent(Operations.UnlinkServiceFromEnvGroup.Output.NoContent)
-            /// service unlinked from environment group
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.UnlinkServiceFromEnvGroup.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
             ///
-            /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/services/{serviceId}/delete(unlink-service-from-env-group)/responses/204`.
-            ///
-            /// HTTP response code: `204 noContent`.
-            public static var noContent: Self {
-                .noContent(.init())
-            }
-            /// The associated value of the enum case if `self` is `.noContent`.
-            ///
-            /// - Throws: An error if `self` is not `.noContent`.
-            /// - SeeAlso: `.noContent`.
-            public var noContent: Operations.UnlinkServiceFromEnvGroup.Output.NoContent {
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.UnlinkServiceFromEnvGroup.Output.Ok {
                 get throws {
                     switch self {
-                    case let .noContent(response):
+                    case let .ok(response):
                         return response
                     default:
                         try throwUnexpectedResponseStatus(
-                            expectedStatus: "noContent",
+                            expectedStatus: "ok",
                             response: self
                         )
                     }
@@ -80024,6 +82313,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/services/{serviceId}/delete(unlink-service-from-env-group)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -80307,6 +82619,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/env-vars/{envVarKey}/get(retrieve-env-group-env-var)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -80604,6 +82939,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/env-vars/{envVarKey}/put(update-env-group-env-var)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/env-vars/{envVarKey}/put(update-env-group-env-var)/responses/404`.
@@ -80864,6 +83222,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/env-vars/{envVarKey}/delete(delete-env-group-env-var)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -81147,6 +83528,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/secret-files/{envVarKey}/get(retrieve-env-group-secret-file)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -81455,6 +83859,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/secret-files/{envVarKey}/put(update-env-group-secret-file)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/secret-files/{envVarKey}/put(update-env-group-secret-file)/responses/404`.
@@ -81717,6 +84144,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//env-groups/{envGroupId}/secret-files/{envVarKey}/delete(delete-env-group-secret-file)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -83551,6 +86001,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//build-sources/get(list-build-sources)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Rate limit has been surpassed.
             ///
             /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
@@ -84889,6 +87362,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//build-sources/{buildSourceId}/get(get-build-source)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//build-sources/{buildSourceId}/get(get-build-source)/responses/404`.
@@ -85900,6 +88396,57 @@ public enum Operations {
                     }
                 }
             }
+            public struct Conflict: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/DELETE/responses/409/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/DELETE/responses/409/content/application\/json`.
+                    case json(Components.Schemas._Error)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas._Error {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.DeleteBuildSource.Output.Conflict.Body
+                /// Creates a new `Conflict`.
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.DeleteBuildSource.Output.Conflict.Body) {
+                    self.body = body
+                }
+            }
+            /// Services are still connected to the build source. Disconnect them first.
+            ///
+            /// - Remark: Generated from `#/paths//build-sources/{buildSourceId}/delete(delete-build-source)/responses/409`.
+            ///
+            /// HTTP response code: `409 conflict`.
+            case conflict(Operations.DeleteBuildSource.Output.Conflict)
+            /// The associated value of the enum case if `self` is `.conflict`.
+            ///
+            /// - Throws: An error if `self` is not `.conflict`.
+            /// - SeeAlso: `.conflict`.
+            public var conflict: Operations.DeleteBuildSource.Output.Conflict {
+                get throws {
+                    switch self {
+                    case let .conflict(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "conflict",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Rate limit has been surpassed.
             ///
             /// Rate-limited endpoints also return `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` on successful responses so clients can track their remaining quota.
@@ -86516,8 +89063,9 @@ public enum Operations {
     }
     /// Trigger a build
     ///
-    /// Start a new build of the build source at the current HEAD of its
-    /// branch, even if an up-to-date build already exists.
+    /// Start a new build of the build source, even if an up-to-date build
+    /// already exists. Builds at the current HEAD of the build source's branch
+    /// unless `commitId` is specified.
     ///
     /// By default, all services linked to the build source with autodeploy enabled
     /// will be deployed. Use `deploy.serviceScope` to override this and choose specific
@@ -86575,6 +89123,19 @@ public enum Operations {
                     ///
                     /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/builds/POST/requestBody/json/clearCache`.
                     public var clearCache: Operations.TriggerBuildSourceBuild.Input.Body.JsonPayload.ClearCachePayload?
+                    /// The SHA (or Git ref) of a specific commit in the build source's
+                    /// repository to build. Defaults to the latest commit on the build
+                    /// source's branch.
+                    ///
+                    /// Requires `deploy.serviceScope` to be `none` or `custom`.
+                    ///
+                    /// If `commitId` is not the current `HEAD` of the build source's
+                    /// branch, autodeploy is turned off for each service that receives
+                    /// a deploy from this build.
+                    ///
+                    ///
+                    /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/builds/POST/requestBody/json/commitId`.
+                    public var commitId: Swift.String?
                     /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/builds/POST/requestBody/json/deploy`.
                     public struct DeployPayload: Codable, Hashable, Sendable {
                         /// Which linked services the build deploys to:
@@ -86627,16 +89188,20 @@ public enum Operations {
                     ///
                     /// - Parameters:
                     ///   - clearCache: If `clear`, Render clears the build source's build cache before building. This can be useful if you're experiencing issues with your build.
+                    ///   - commitId: The SHA (or Git ref) of a specific commit in the build source's
                     ///   - deploy:
                     public init(
                         clearCache: Operations.TriggerBuildSourceBuild.Input.Body.JsonPayload.ClearCachePayload? = nil,
+                        commitId: Swift.String? = nil,
                         deploy: Operations.TriggerBuildSourceBuild.Input.Body.JsonPayload.DeployPayload? = nil
                     ) {
                         self.clearCache = clearCache
+                        self.commitId = commitId
                         self.deploy = deploy
                     }
                     public enum CodingKeys: String, CodingKey {
                         case clearCache
+                        case commitId
                         case deploy
                     }
                 }
@@ -91285,10 +93850,10 @@ public enum Operations {
             }
         }
         @frozen public enum Output: Sendable, Hashable {
-            public struct Created: Sendable, Hashable {
-                /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/secret-files/{envVarKey}/PUT/responses/201/content`.
+            public struct Ok: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/secret-files/{envVarKey}/PUT/responses/200/content`.
                 @frozen public enum Body: Sendable, Hashable {
-                    /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/secret-files/{envVarKey}/PUT/responses/201/content/application\/json`.
+                    /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/secret-files/{envVarKey}/PUT/responses/200/content/application\/json`.
                     case json(Components.Schemas.SecretFile)
                     /// The associated value of the enum case if `self` is `.json`.
                     ///
@@ -91304,33 +93869,33 @@ public enum Operations {
                     }
                 }
                 /// Received HTTP response body
-                public var body: Operations.AddOrUpdateBuildSourceSecretFile.Output.Created.Body
-                /// Creates a new `Created`.
+                public var body: Operations.AddOrUpdateBuildSourceSecretFile.Output.Ok.Body
+                /// Creates a new `Ok`.
                 ///
                 /// - Parameters:
                 ///   - body: Received HTTP response body
-                public init(body: Operations.AddOrUpdateBuildSourceSecretFile.Output.Created.Body) {
+                public init(body: Operations.AddOrUpdateBuildSourceSecretFile.Output.Ok.Body) {
                     self.body = body
                 }
             }
-            /// Created
+            /// OK. The secret file is created or replaced.
             ///
-            /// - Remark: Generated from `#/paths//build-sources/{buildSourceId}/secret-files/{envVarKey}/put(add-or-update-build-source-secret-file)/responses/201`.
+            /// - Remark: Generated from `#/paths//build-sources/{buildSourceId}/secret-files/{envVarKey}/put(add-or-update-build-source-secret-file)/responses/200`.
             ///
-            /// HTTP response code: `201 created`.
-            case created(Operations.AddOrUpdateBuildSourceSecretFile.Output.Created)
-            /// The associated value of the enum case if `self` is `.created`.
+            /// HTTP response code: `200 ok`.
+            case ok(Operations.AddOrUpdateBuildSourceSecretFile.Output.Ok)
+            /// The associated value of the enum case if `self` is `.ok`.
             ///
-            /// - Throws: An error if `self` is not `.created`.
-            /// - SeeAlso: `.created`.
-            public var created: Operations.AddOrUpdateBuildSourceSecretFile.Output.Created {
+            /// - Throws: An error if `self` is not `.ok`.
+            /// - SeeAlso: `.ok`.
+            public var ok: Operations.AddOrUpdateBuildSourceSecretFile.Output.Ok {
                 get throws {
                     switch self {
-                    case let .created(response):
+                    case let .ok(response):
                         return response
                     default:
                         try throwUnexpectedResponseStatus(
-                            expectedStatus: "created",
+                            expectedStatus: "ok",
                             response: self
                         )
                     }
@@ -92603,6 +95168,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//webhooks/get(list-webhooks)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//webhooks/get(list-webhooks)/responses/404`.
@@ -93038,6 +95626,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//webhooks/post(create-webhook)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//webhooks/post(create-webhook)/responses/404`.
@@ -93332,6 +95943,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//webhooks/{webhookId}/get(retrieve-webhook)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -93782,6 +96416,29 @@ public enum Operations {
                     }
                 }
             }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//webhooks/{webhookId}/patch(update-webhook)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
+                            response: self
+                        )
+                    }
+                }
+            }
             /// Unable to find the requested resource.
             ///
             /// - Remark: Generated from `#/paths//webhooks/{webhookId}/patch(update-webhook)/responses/404`.
@@ -94012,6 +96669,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//webhooks/{webhookId}/delete(delete-webhook)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -94327,6 +97007,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "unauthorized",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// You do not have permissions for the requested resource. If a scoped API token does not satisfy the endpoint's minimum scope requirements, the response has code insufficient_token_scope and its message lists all minimum required scopes. Broader scopes that include their permissions also satisfy the requirements. Passing this check does not guarantee access to the requested resource or to conditional operations.
+            ///
+            /// - Remark: Generated from `#/paths//webhooks/{webhookId}/events/get(list-webhook-events)/responses/403`.
+            ///
+            /// HTTP response code: `403 forbidden`.
+            case forbidden(Components.Responses._403Forbidden)
+            /// The associated value of the enum case if `self` is `.forbidden`.
+            ///
+            /// - Throws: An error if `self` is not `.forbidden`.
+            /// - SeeAlso: `.forbidden`.
+            public var forbidden: Components.Responses._403Forbidden {
+                get throws {
+                    switch self {
+                    case let .forbidden(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "forbidden",
                             response: self
                         )
                     }
@@ -98851,10 +101554,81 @@ public enum Operations {
                         }
                         /// - Remark: Generated from `#/paths/task-runs/POST/responses/202/content/json/status`.
                         public var status: Operations.CreateTask.Output.Accepted.Body.JsonPayload.StatusPayload
+                        /// - Remark: Generated from `#/paths/task-runs/POST/responses/202/content/json/results`.
+                        public var results: [OpenAPIRuntime.OpenAPIValueContainer]?
+                        /// Error message if the task run failed.
+                        ///
+                        /// - Remark: Generated from `#/paths/task-runs/POST/responses/202/content/json/error`.
+                        public var error: Swift.String?
                         /// - Remark: Generated from `#/paths/task-runs/POST/responses/202/content/json/startedAt`.
                         public var startedAt: Foundation.Date?
                         /// - Remark: Generated from `#/paths/task-runs/POST/responses/202/content/json/completedAt`.
                         public var completedAt: Foundation.Date?
+                        /// Input data for a task. Can be either an array (for positional arguments) or an object (for named parameters).
+                        ///
+                        /// - Remark: Generated from `#/paths/task-runs/POST/responses/202/content/json/input`.
+                        @frozen public enum InputPayload: Codable, Hashable, Sendable {
+                            /// Positional arguments passed to the task function
+                            ///
+                            /// - Remark: Generated from `#/paths/task-runs/POST/responses/202/content/json/input/case1`.
+                            case case1([OpenAPIRuntime.OpenAPIValueContainer])
+                            /// Named parameters passed to the task function as keyword arguments
+                            ///
+                            /// - Remark: Generated from `#/paths/task-runs/POST/responses/202/content/json/input/case2`.
+                            public struct Case2Payload: Codable, Hashable, Sendable {
+                                /// A container of undocumented properties.
+                                public var additionalProperties: [String: OpenAPIRuntime.OpenAPIValueContainer]
+                                /// Creates a new `Case2Payload`.
+                                ///
+                                /// - Parameters:
+                                ///   - additionalProperties: A container of undocumented properties.
+                                public init(additionalProperties: [String: OpenAPIRuntime.OpenAPIValueContainer] = .init()) {
+                                    self.additionalProperties = additionalProperties
+                                }
+                                public init(from decoder: any Swift.Decoder) throws {
+                                    additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                                }
+                                public func encode(to encoder: any Swift.Encoder) throws {
+                                    try encoder.encodeAdditionalProperties(additionalProperties)
+                                }
+                            }
+                            /// Named parameters passed to the task function as keyword arguments
+                            ///
+                            /// - Remark: Generated from `#/paths/task-runs/POST/responses/202/content/json/input/case2`.
+                            case case2(Operations.CreateTask.Output.Accepted.Body.JsonPayload.InputPayload.Case2Payload)
+                            public init(from decoder: any Swift.Decoder) throws {
+                                var errors: [any Swift.Error] = []
+                                do {
+                                    self = .case1(try decoder.decodeFromSingleValueContainer())
+                                    return
+                                } catch {
+                                    errors.append(error)
+                                }
+                                do {
+                                    self = .case2(try .init(from: decoder))
+                                    return
+                                } catch {
+                                    errors.append(error)
+                                }
+                                throw Swift.DecodingError.failedToDecodeOneOfSchema(
+                                    type: Self.self,
+                                    codingPath: decoder.codingPath,
+                                    errors: errors
+                                )
+                            }
+                            public func encode(to encoder: any Swift.Encoder) throws {
+                                switch self {
+                                case let .case1(value):
+                                    try encoder.encodeToSingleValueContainer(value)
+                                case let .case2(value):
+                                    try value.encode(to: encoder)
+                                }
+                            }
+                        }
+                        /// Input data for a task. Can be either an array (for positional arguments) or an object (for named parameters).
+                        ///
+                        /// - Remark: Generated from `#/paths/task-runs/POST/responses/202/content/json/input`.
+                        public var input: Operations.CreateTask.Output.Accepted.Body.JsonPayload.InputPayload
                         /// - Remark: Generated from `#/paths/task-runs/POST/responses/202/content/json/parentTaskRunId`.
                         public var parentTaskRunId: Swift.String
                         /// The 0-indexed attempt of the parent task run that spawned this task run. Omitted for root task runs and for task runs created before this field was introduced.
@@ -98895,6 +101669,12 @@ public enum Operations {
                             public var startedAt: Foundation.Date
                             /// - Remark: Generated from `#/paths/task-runs/POST/responses/202/content/json/AttemptsPayload/completedAt`.
                             public var completedAt: Foundation.Date?
+                            /// Error message if the task attempt failed.
+                            ///
+                            /// - Remark: Generated from `#/paths/task-runs/POST/responses/202/content/json/AttemptsPayload/error`.
+                            public var error: Swift.String?
+                            /// - Remark: Generated from `#/paths/task-runs/POST/responses/202/content/json/AttemptsPayload/results`.
+                            public var results: [OpenAPIRuntime.OpenAPIValueContainer]?
                             /// Creates a new `AttemptsPayloadPayload`.
                             ///
                             /// - Parameters:
@@ -98904,13 +101684,17 @@ public enum Operations {
                             ///   - enqueuedAt:
                             ///   - startedAt:
                             ///   - completedAt:
+                            ///   - error: Error message if the task attempt failed.
+                            ///   - results:
                             public init(
                                 taskRunId: Swift.String? = nil,
                                 attempt: Swift.Int,
                                 status: Operations.CreateTask.Output.Accepted.Body.JsonPayload.AttemptsPayloadPayload.StatusPayload,
                                 enqueuedAt: Foundation.Date? = nil,
                                 startedAt: Foundation.Date,
-                                completedAt: Foundation.Date? = nil
+                                completedAt: Foundation.Date? = nil,
+                                error: Swift.String? = nil,
+                                results: [OpenAPIRuntime.OpenAPIValueContainer]? = nil
                             ) {
                                 self.taskRunId = taskRunId
                                 self.attempt = attempt
@@ -98918,6 +101702,8 @@ public enum Operations {
                                 self.enqueuedAt = enqueuedAt
                                 self.startedAt = startedAt
                                 self.completedAt = completedAt
+                                self.error = error
+                                self.results = results
                             }
                             public enum CodingKeys: String, CodingKey {
                                 case taskRunId
@@ -98926,6 +101712,8 @@ public enum Operations {
                                 case enqueuedAt
                                 case startedAt
                                 case completedAt
+                                case error
+                                case results
                             }
                         }
                         /// - Remark: Generated from `#/paths/task-runs/POST/responses/202/content/json/attempts`.
@@ -98938,8 +101726,11 @@ public enum Operations {
                         ///   - id:
                         ///   - taskId:
                         ///   - status:
+                        ///   - results:
+                        ///   - error: Error message if the task run failed.
                         ///   - startedAt:
                         ///   - completedAt:
+                        ///   - input: Input data for a task. Can be either an array (for positional arguments) or an object (for named parameters).
                         ///   - parentTaskRunId:
                         ///   - parentTaskAttempt: The 0-indexed attempt of the parent task run that spawned this task run. Omitted for root task runs and for task runs created before this field was introduced.
                         ///   - rootTaskRunId:
@@ -98949,8 +101740,11 @@ public enum Operations {
                             id: Swift.String,
                             taskId: Swift.String,
                             status: Operations.CreateTask.Output.Accepted.Body.JsonPayload.StatusPayload,
+                            results: [OpenAPIRuntime.OpenAPIValueContainer]? = nil,
+                            error: Swift.String? = nil,
                             startedAt: Foundation.Date? = nil,
                             completedAt: Foundation.Date? = nil,
+                            input: Operations.CreateTask.Output.Accepted.Body.JsonPayload.InputPayload,
                             parentTaskRunId: Swift.String,
                             parentTaskAttempt: Swift.Int? = nil,
                             rootTaskRunId: Swift.String,
@@ -98960,8 +101754,11 @@ public enum Operations {
                             self.id = id
                             self.taskId = taskId
                             self.status = status
+                            self.results = results
+                            self.error = error
                             self.startedAt = startedAt
                             self.completedAt = completedAt
+                            self.input = input
                             self.parentTaskRunId = parentTaskRunId
                             self.parentTaskAttempt = parentTaskAttempt
                             self.rootTaskRunId = rootTaskRunId
@@ -98972,8 +101769,11 @@ public enum Operations {
                             case id
                             case taskId
                             case status
+                            case results
+                            case error
                             case startedAt
                             case completedAt
+                            case input
                             case parentTaskRunId
                             case parentTaskAttempt
                             case rootTaskRunId
