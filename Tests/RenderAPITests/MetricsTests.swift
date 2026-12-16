@@ -216,6 +216,17 @@ struct MetricsTests {
         #expect(path.contains("aggregateBy=state"))
     }
 
+    @Test("path filters handle null and omit blocked patterns", arguments: [
+        ("null", [String]()),
+        ("[]", []),
+        (#"["/api/*","/.env","/foo/.env.local"]"#, ["/api/*"]),
+    ])
+    func pathFilterOptions(body: String, expected: [String]) async throws {
+        let (client, _) = RenderClient.stubbed(jsonBodies: [body])
+
+        #expect(try await client.metricPathOptions(resourceID: "srv-abc") == expected)
+    }
+
     // MARK: - Errors
 
     @Test("a failed metrics request surfaces as a RenderError like any other")
