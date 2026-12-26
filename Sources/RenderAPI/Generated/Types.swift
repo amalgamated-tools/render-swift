@@ -2338,7 +2338,7 @@ public protocol APIProtocol: Sendable {
     func listSandboxGroupCredentials(_ input: Operations.ListSandboxGroupCredentials.Input) async throws -> Operations.ListSandboxGroupCredentials.Output
     /// Create sandbox group credential
     ///
-    /// Configure a credential for injection into matching outbound HTTPS requests from sandboxes in this group. Requires an admin. You assign the credential ID.
+    /// Configure a credential for injection into matching outbound HTTPS requests from sandboxes in this group. You assign the credential ID.
     ///
     /// Each group supports up to 25 credentials. Current credential settings and secret values have a combined serialized size limit of 200 KiB (204800 bytes). Render retains the current configuration and three distinct prior configurations per credential, with a total storage limit of 1 MiB including version metadata.
     ///
@@ -2410,6 +2410,8 @@ public protocol APIProtocol: Sendable {
     /// Create sandbox build
     ///
     /// Start converting an OCI container image into an image that sandboxes can use. New builds run asynchronously. Retrieve the build until its status is `succeeded` or `failed`. After it succeeds, provide its ID as `buildId` when creating a sandbox.
+    ///
+    /// Render preserves the source image's package repository configuration. If sandboxes created from a custom Debian or Ubuntu image will run `apt-get` under an `allow-list` network policy (which permits only HTTPS egress), configure `https://` apt sources in the source image.
     ///
     /// If the group already has a pending, running, or succeeded build for the same name and image digest, Render returns that build. Retrying a failed build starts a new build.
     ///
@@ -7075,7 +7077,7 @@ extension APIProtocol {
     }
     /// Create sandbox group credential
     ///
-    /// Configure a credential for injection into matching outbound HTTPS requests from sandboxes in this group. Requires an admin. You assign the credential ID.
+    /// Configure a credential for injection into matching outbound HTTPS requests from sandboxes in this group. You assign the credential ID.
     ///
     /// Each group supports up to 25 credentials. Current credential settings and secret values have a combined serialized size limit of 200 KiB (204800 bytes). Render retains the current configuration and three distinct prior configurations per credential, with a total storage limit of 1 MiB including version metadata.
     ///
@@ -7211,6 +7213,8 @@ extension APIProtocol {
     /// Create sandbox build
     ///
     /// Start converting an OCI container image into an image that sandboxes can use. New builds run asynchronously. Retrieve the build until its status is `succeeded` or `failed`. After it succeeds, provide its ID as `buildId` when creating a sandbox.
+    ///
+    /// Render preserves the source image's package repository configuration. If sandboxes created from a custom Debian or Ubuntu image will run `apt-get` under an `allow-list` network policy (which permits only HTTPS egress), configure `https://` apt sources in the source image.
     ///
     /// If the group already has a pending, running, or succeeded build for the same name and image digest, Render returns that build. Retrying a failed build starts a new build.
     ///
@@ -8021,6 +8025,187 @@ public enum Components {
             }
             public enum CodingKeys: String, CodingKey {
                 case workflow
+                case cursor
+            }
+        }
+        /// - Remark: Generated from `#/components/schemas/scheduleWithCursor`.
+        public struct ScheduleWithCursor: Codable, Hashable, Sendable {
+            /// A cron schedule that runs a task or flow with saved input.
+            ///
+            /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule`.
+            public struct SchedulePayload: Codable, Hashable, Sendable {
+                /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule/id`.
+                public var id: Swift.String
+                /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule/workflowId`.
+                public var workflowId: Swift.String
+                /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule/taskName`.
+                public var taskName: Swift.String
+                /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule/name`.
+                public var name: Swift.String
+                /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule/description`.
+                public var description: Swift.String?
+                /// A standard five-field cron expression: minute, hour, day of month, month, and day of week. Evaluated in UTC.
+                ///
+                /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule/cronExpression`.
+                public var cronExpression: Swift.String
+                /// Input data for a task. Can be either an array (for positional arguments) or an object (for named parameters).
+                ///
+                /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule/input`.
+                @frozen public enum InputPayload: Codable, Hashable, Sendable {
+                    /// Positional arguments passed to the task function
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule/input/case1`.
+                    case case1([OpenAPIRuntime.OpenAPIValueContainer])
+                    /// Named parameters passed to the task function as keyword arguments
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule/input/case2`.
+                    public struct Case2Payload: Codable, Hashable, Sendable {
+                        /// A container of undocumented properties.
+                        public var additionalProperties: [String: OpenAPIRuntime.OpenAPIValueContainer]
+                        /// Creates a new `Case2Payload`.
+                        ///
+                        /// - Parameters:
+                        ///   - additionalProperties: A container of undocumented properties.
+                        public init(additionalProperties: [String: OpenAPIRuntime.OpenAPIValueContainer] = .init()) {
+                            self.additionalProperties = additionalProperties
+                        }
+                        public init(from decoder: any Swift.Decoder) throws {
+                            additionalProperties = try decoder.decodeAdditionalProperties(knownKeys: [])
+                        }
+                        public func encode(to encoder: any Swift.Encoder) throws {
+                            try encoder.encodeAdditionalProperties(additionalProperties)
+                        }
+                    }
+                    /// Named parameters passed to the task function as keyword arguments
+                    ///
+                    /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule/input/case2`.
+                    case case2(Components.Schemas.ScheduleWithCursor.SchedulePayload.InputPayload.Case2Payload)
+                    public init(from decoder: any Swift.Decoder) throws {
+                        var errors: [any Swift.Error] = []
+                        do {
+                            self = .case1(try decoder.decodeFromSingleValueContainer())
+                            return
+                        } catch {
+                            errors.append(error)
+                        }
+                        do {
+                            self = .case2(try .init(from: decoder))
+                            return
+                        } catch {
+                            errors.append(error)
+                        }
+                        throw Swift.DecodingError.failedToDecodeOneOfSchema(
+                            type: Self.self,
+                            codingPath: decoder.codingPath,
+                            errors: errors
+                        )
+                    }
+                    public func encode(to encoder: any Swift.Encoder) throws {
+                        switch self {
+                        case let .case1(value):
+                            try encoder.encodeToSingleValueContainer(value)
+                        case let .case2(value):
+                            try value.encode(to: encoder)
+                        }
+                    }
+                }
+                /// Input data for a task. Can be either an array (for positional arguments) or an object (for named parameters).
+                ///
+                /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule/input`.
+                public var input: Components.Schemas.ScheduleWithCursor.SchedulePayload.InputPayload
+                /// When the schedule next runs. Absent if it has no future run.
+                ///
+                /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule/nextRunAt`.
+                public var nextRunAt: Foundation.Date?
+                /// Why the schedule most recently failed to start a run.
+                ///
+                /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule/lastDispatchError`.
+                public var lastDispatchError: Swift.String?
+                /// When the schedule most recently failed to start a run.
+                ///
+                /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule/lastDispatchErrorAt`.
+                public var lastDispatchErrorAt: Foundation.Date?
+                /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule/createdAt`.
+                public var createdAt: Foundation.Date
+                /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule/updatedAt`.
+                public var updatedAt: Foundation.Date
+                /// Creates a new `SchedulePayload`.
+                ///
+                /// - Parameters:
+                ///   - id:
+                ///   - workflowId:
+                ///   - taskName:
+                ///   - name:
+                ///   - description:
+                ///   - cronExpression: A standard five-field cron expression: minute, hour, day of month, month, and day of week. Evaluated in UTC.
+                ///   - input: Input data for a task. Can be either an array (for positional arguments) or an object (for named parameters).
+                ///   - nextRunAt: When the schedule next runs. Absent if it has no future run.
+                ///   - lastDispatchError: Why the schedule most recently failed to start a run.
+                ///   - lastDispatchErrorAt: When the schedule most recently failed to start a run.
+                ///   - createdAt:
+                ///   - updatedAt:
+                public init(
+                    id: Swift.String,
+                    workflowId: Swift.String,
+                    taskName: Swift.String,
+                    name: Swift.String,
+                    description: Swift.String? = nil,
+                    cronExpression: Swift.String,
+                    input: Components.Schemas.ScheduleWithCursor.SchedulePayload.InputPayload,
+                    nextRunAt: Foundation.Date? = nil,
+                    lastDispatchError: Swift.String? = nil,
+                    lastDispatchErrorAt: Foundation.Date? = nil,
+                    createdAt: Foundation.Date,
+                    updatedAt: Foundation.Date
+                ) {
+                    self.id = id
+                    self.workflowId = workflowId
+                    self.taskName = taskName
+                    self.name = name
+                    self.description = description
+                    self.cronExpression = cronExpression
+                    self.input = input
+                    self.nextRunAt = nextRunAt
+                    self.lastDispatchError = lastDispatchError
+                    self.lastDispatchErrorAt = lastDispatchErrorAt
+                    self.createdAt = createdAt
+                    self.updatedAt = updatedAt
+                }
+                public enum CodingKeys: String, CodingKey {
+                    case id
+                    case workflowId
+                    case taskName
+                    case name
+                    case description
+                    case cronExpression
+                    case input
+                    case nextRunAt
+                    case lastDispatchError
+                    case lastDispatchErrorAt
+                    case createdAt
+                    case updatedAt
+                }
+            }
+            /// A cron schedule that runs a task or flow with saved input.
+            ///
+            /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/schedule`.
+            public var schedule: Components.Schemas.ScheduleWithCursor.SchedulePayload
+            /// - Remark: Generated from `#/components/schemas/scheduleWithCursor/cursor`.
+            public var cursor: Components.Schemas.Cursor
+            /// Creates a new `ScheduleWithCursor`.
+            ///
+            /// - Parameters:
+            ///   - schedule: A cron schedule that runs a task or flow with saved input.
+            ///   - cursor:
+            public init(
+                schedule: Components.Schemas.ScheduleWithCursor.SchedulePayload,
+                cursor: Components.Schemas.Cursor
+            ) {
+                self.schedule = schedule
+                self.cursor = cursor
+            }
+            public enum CodingKeys: String, CodingKey {
+                case schedule
                 case cursor
             }
         }
@@ -12547,6 +12732,7 @@ public enum Components {
             case replicationSlotLimitReached = "replication_slot_limit_reached"
             case logicalReplicationOperationInProgress = "logical_replication_operation_in_progress"
             case maintenanceInProgress = "maintenance_in_progress"
+            case sharedFilesystemInUse = "shared_filesystem_in_use"
         }
         /// This field has been deprecated. previews.generation should be used in its place.
         ///
@@ -15447,6 +15633,9 @@ public enum Components {
                         case _2c4g = "2c-4g"
                         case _4c8g = "4c-8g"
                         case _8c16g = "8c-16g"
+                        case _16c32g = "16c-32g"
+                        case _32c64g = "32c-64g"
+                        case _32c128g = "32c-128g"
                     }
                     /// The compute plan for the sandbox. The `starter`, `standard`, and `pro` plans are deprecated.
                     ///
@@ -15838,6 +16027,9 @@ public enum Components {
                         case _2c4g = "2c-4g"
                         case _4c8g = "4c-8g"
                         case _8c16g = "8c-16g"
+                        case _16c32g = "16c-32g"
+                        case _32c64g = "32c-64g"
+                        case _32c128g = "32c-128g"
                     }
                     /// The compute plan for the sandbox. The `starter`, `standard`, and `pro` plans are deprecated.
                     ///
@@ -53894,8 +54086,32 @@ public enum Operations {
                 }
             }
             public struct NotFound: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/metrics-stream/{ownerId}/GET/responses/404/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/metrics-stream/{ownerId}/GET/responses/404/content/application\/json`.
+                    case json(Components.Schemas._Error)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: Components.Schemas._Error {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.GetOwnerMetricsStream.Output.NotFound.Body
                 /// Creates a new `NotFound`.
-                public init() {}
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.GetOwnerMetricsStream.Output.NotFound.Body) {
+                    self.body = body
+                }
             }
             /// metrics stream not found
             ///
@@ -53903,14 +54119,6 @@ public enum Operations {
             ///
             /// HTTP response code: `404 notFound`.
             case notFound(Operations.GetOwnerMetricsStream.Output.NotFound)
-            /// metrics stream not found
-            ///
-            /// - Remark: Generated from `#/paths//metrics-stream/{ownerId}/get(getOwnerMetricsStream)/responses/404`.
-            ///
-            /// HTTP response code: `404 notFound`.
-            public static var notFound: Self {
-                .notFound(.init())
-            }
             /// The associated value of the enum case if `self` is `.notFound`.
             ///
             /// - Throws: An error if `self` is not `.notFound`.
@@ -64016,6 +64224,7 @@ public enum Operations {
             ///
             /// Error codes:
             /// - `multiple_regions`: the queried resources span more than one region
+            /// - `too_many_resources`: more than 500 resources were queried (`/metrics/task-runs-completed` only)
             ///
             ///
             /// - Remark: Generated from `#/paths//metrics/task-runs-queued/get(get-task-runs-queued)/responses/400`.
@@ -64034,6 +64243,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Unable to find the requested resource.
+            ///
+            /// - Remark: Generated from `#/paths//metrics/task-runs-queued/get(get-task-runs-queued)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Components.Responses._404NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            public var notFound: Components.Responses._404NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
                             response: self
                         )
                     }
@@ -64381,6 +64613,7 @@ public enum Operations {
             ///
             /// Error codes:
             /// - `multiple_regions`: the queried resources span more than one region
+            /// - `too_many_resources`: more than 500 resources were queried (`/metrics/task-runs-completed` only)
             ///
             ///
             /// - Remark: Generated from `#/paths//metrics/task-runs-completed/get(get-task-runs-completed)/responses/400`.
@@ -64399,6 +64632,29 @@ public enum Operations {
                     default:
                         try throwUnexpectedResponseStatus(
                             expectedStatus: "badRequest",
+                            response: self
+                        )
+                    }
+                }
+            }
+            /// Unable to find the requested resource.
+            ///
+            /// - Remark: Generated from `#/paths//metrics/task-runs-completed/get(get-task-runs-completed)/responses/404`.
+            ///
+            /// HTTP response code: `404 notFound`.
+            case notFound(Components.Responses._404NotFound)
+            /// The associated value of the enum case if `self` is `.notFound`.
+            ///
+            /// - Throws: An error if `self` is not `.notFound`.
+            /// - SeeAlso: `.notFound`.
+            public var notFound: Components.Responses._404NotFound {
+                get throws {
+                    switch self {
+                    case let .notFound(response):
+                        return response
+                    default:
+                        try throwUnexpectedResponseStatus(
+                            expectedStatus: "notFound",
                             response: self
                         )
                     }
@@ -74505,8 +74761,32 @@ public enum Operations {
         }
         @frozen public enum Output: Sendable, Hashable {
             public struct Created: Sendable, Hashable {
+                /// - Remark: Generated from `#/paths/postgres/{postgresId}/credentials/POST/responses/201/content`.
+                @frozen public enum Body: Sendable, Hashable {
+                    /// - Remark: Generated from `#/paths/postgres/{postgresId}/credentials/POST/responses/201/content/application\/json`.
+                    case json(OpenAPIRuntime.OpenAPIObjectContainer)
+                    /// The associated value of the enum case if `self` is `.json`.
+                    ///
+                    /// - Throws: An error if `self` is not `.json`.
+                    /// - SeeAlso: `.json`.
+                    public var json: OpenAPIRuntime.OpenAPIObjectContainer {
+                        get throws {
+                            switch self {
+                            case let .json(body):
+                                return body
+                            }
+                        }
+                    }
+                }
+                /// Received HTTP response body
+                public var body: Operations.CreatePostgresUser.Output.Created.Body
                 /// Creates a new `Created`.
-                public init() {}
+                ///
+                /// - Parameters:
+                ///   - body: Received HTTP response body
+                public init(body: Operations.CreatePostgresUser.Output.Created.Body) {
+                    self.body = body
+                }
             }
             /// PostgreSQL user created successfully. The response body is an empty object; list the credentials to read the new user.
             ///
@@ -74514,14 +74794,6 @@ public enum Operations {
             ///
             /// HTTP response code: `201 created`.
             case created(Operations.CreatePostgresUser.Output.Created)
-            /// PostgreSQL user created successfully. The response body is an empty object; list the credentials to read the new user.
-            ///
-            /// - Remark: Generated from `#/paths//postgres/{postgresId}/credentials/post(create-postgres-user)/responses/201`.
-            ///
-            /// HTTP response code: `201 created`.
-            public static var created: Self {
-                .created(.init())
-            }
             /// The associated value of the enum case if `self` is `.created`.
             ///
             /// - Throws: An error if `self` is not `.created`.
@@ -85849,11 +86121,11 @@ public enum Operations {
                                     case name
                                 }
                             }
-                            /// Services currently linked to this build source.
+                            /// Services currently linked to this build source, leaving out PR previews.
                             ///
                             /// - Remark: Generated from `#/paths/build-sources/GET/responses/200/content/JsonPayload/buildSource/serviceLinks`.
                             public typealias ServiceLinksPayload = [Operations.ListBuildSources.Output.Ok.Body.JsonPayloadPayload.BuildSourcePayload.ServiceLinksPayloadPayload]
-                            /// Services currently linked to this build source.
+                            /// Services currently linked to this build source, leaving out PR previews.
                             ///
                             /// - Remark: Generated from `#/paths/build-sources/GET/responses/200/content/JsonPayload/buildSource/serviceLinks`.
                             public var serviceLinks: Operations.ListBuildSources.Output.Ok.Body.JsonPayloadPayload.BuildSourcePayload.ServiceLinksPayload
@@ -85868,7 +86140,7 @@ public enum Operations {
                             ///   - image: Present when the build source is currently image-based. Mutually exclusive with `git`.
                             ///   - createdAt:
                             ///   - updatedAt:
-                            ///   - serviceLinks: Services currently linked to this build source.
+                            ///   - serviceLinks: Services currently linked to this build source, leaving out PR previews.
                             public init(
                                 id: Swift.String,
                                 name: Swift.String,
@@ -86715,11 +86987,11 @@ public enum Operations {
                                 case name
                             }
                         }
-                        /// Services currently linked to this build source.
+                        /// Services currently linked to this build source, leaving out PR previews.
                         ///
                         /// - Remark: Generated from `#/paths/build-sources/POST/responses/201/content/json/serviceLinks`.
                         public typealias ServiceLinksPayload = [Operations.CreateBuildSource.Output.Created.Body.JsonPayload.ServiceLinksPayloadPayload]
-                        /// Services currently linked to this build source.
+                        /// Services currently linked to this build source, leaving out PR previews.
                         ///
                         /// - Remark: Generated from `#/paths/build-sources/POST/responses/201/content/json/serviceLinks`.
                         public var serviceLinks: Operations.CreateBuildSource.Output.Created.Body.JsonPayload.ServiceLinksPayload
@@ -86734,7 +87006,7 @@ public enum Operations {
                         ///   - image: Present when the build source is currently image-based. Mutually exclusive with `git`.
                         ///   - createdAt:
                         ///   - updatedAt:
-                        ///   - serviceLinks: Services currently linked to this build source.
+                        ///   - serviceLinks: Services currently linked to this build source, leaving out PR previews.
                         public init(
                             id: Swift.String,
                             name: Swift.String,
@@ -87233,11 +87505,11 @@ public enum Operations {
                                 case name
                             }
                         }
-                        /// Services currently linked to this build source.
+                        /// Services currently linked to this build source, leaving out PR previews.
                         ///
                         /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/GET/responses/200/content/json/serviceLinks`.
                         public typealias ServiceLinksPayload = [Operations.GetBuildSource.Output.Ok.Body.JsonPayload.ServiceLinksPayloadPayload]
-                        /// Services currently linked to this build source.
+                        /// Services currently linked to this build source, leaving out PR previews.
                         ///
                         /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/GET/responses/200/content/json/serviceLinks`.
                         public var serviceLinks: Operations.GetBuildSource.Output.Ok.Body.JsonPayload.ServiceLinksPayload
@@ -87252,7 +87524,7 @@ public enum Operations {
                         ///   - image: Present when the build source is currently image-based. Mutually exclusive with `git`.
                         ///   - createdAt:
                         ///   - updatedAt:
-                        ///   - serviceLinks: Services currently linked to this build source.
+                        ///   - serviceLinks: Services currently linked to this build source, leaving out PR previews.
                         public init(
                             id: Swift.String,
                             name: Swift.String,
@@ -87965,11 +88237,11 @@ public enum Operations {
                                 case name
                             }
                         }
-                        /// Services currently linked to this build source.
+                        /// Services currently linked to this build source, leaving out PR previews.
                         ///
                         /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/PATCH/responses/200/content/json/serviceLinks`.
                         public typealias ServiceLinksPayload = [Operations.UpdateBuildSource.Output.Ok.Body.JsonPayload.ServiceLinksPayloadPayload]
-                        /// Services currently linked to this build source.
+                        /// Services currently linked to this build source, leaving out PR previews.
                         ///
                         /// - Remark: Generated from `#/paths/build-sources/{buildSourceId}/PATCH/responses/200/content/json/serviceLinks`.
                         public var serviceLinks: Operations.UpdateBuildSource.Output.Ok.Body.JsonPayload.ServiceLinksPayload
@@ -87984,7 +88256,7 @@ public enum Operations {
                         ///   - image: Present when the build source is currently image-based. Mutually exclusive with `git`.
                         ///   - createdAt:
                         ///   - updatedAt:
-                        ///   - serviceLinks: Services currently linked to this build source.
+                        ///   - serviceLinks: Services currently linked to this build source, leaving out PR previews.
                         public init(
                             id: Swift.String,
                             name: Swift.String,
@@ -107857,6 +108129,9 @@ public enum Operations {
                             case _2c4g = "2c-4g"
                             case _4c8g = "4c-8g"
                             case _8c16g = "8c-16g"
+                            case _16c32g = "16c-32g"
+                            case _32c64g = "32c-64g"
+                            case _32c128g = "32c-128g"
                         }
                         /// The compute plan for the sandbox. The `starter`, `standard`, and `pro` plans are deprecated.
                         ///
@@ -108094,6 +108369,9 @@ public enum Operations {
                                     case _2c4g = "2c-4g"
                                     case _4c8g = "4c-8g"
                                     case _8c16g = "8c-16g"
+                                    case _16c32g = "16c-32g"
+                                    case _32c64g = "32c-64g"
+                                    case _32c128g = "32c-128g"
                                 }
                                 /// The compute plan for the sandbox. The `starter`, `standard`, and `pro` plans are deprecated.
                                 ///
@@ -109670,6 +109948,9 @@ public enum Operations {
                                     case _2c4g = "2c-4g"
                                     case _4c8g = "4c-8g"
                                     case _8c16g = "8c-16g"
+                                    case _16c32g = "16c-32g"
+                                    case _32c64g = "32c-64g"
+                                    case _32c128g = "32c-128g"
                                 }
                                 /// The compute plan for the sandbox. The `starter`, `standard`, and `pro` plans are deprecated.
                                 ///
@@ -113817,6 +114098,9 @@ public enum Operations {
                                 case _2c4g = "2c-4g"
                                 case _4c8g = "4c-8g"
                                 case _8c16g = "8c-16g"
+                                case _16c32g = "16c-32g"
+                                case _32c64g = "32c-64g"
+                                case _32c128g = "32c-128g"
                             }
                             /// The compute plan for the sandbox. The `starter`, `standard`, and `pro` plans are deprecated.
                             ///
@@ -115619,7 +115903,7 @@ public enum Operations {
     }
     /// Create sandbox group credential
     ///
-    /// Configure a credential for injection into matching outbound HTTPS requests from sandboxes in this group. Requires an admin. You assign the credential ID.
+    /// Configure a credential for injection into matching outbound HTTPS requests from sandboxes in this group. You assign the credential ID.
     ///
     /// Each group supports up to 25 credentials. Current credential settings and secret values have a combined serialized size limit of 200 KiB (204800 bytes). Render retains the current configuration and three distinct prior configurations per credential, with a total storage limit of 1 MiB including version metadata.
     ///
@@ -119058,6 +119342,8 @@ public enum Operations {
     ///
     /// Start converting an OCI container image into an image that sandboxes can use. New builds run asynchronously. Retrieve the build until its status is `succeeded` or `failed`. After it succeeds, provide its ID as `buildId` when creating a sandbox.
     ///
+    /// Render preserves the source image's package repository configuration. If sandboxes created from a custom Debian or Ubuntu image will run `apt-get` under an `allow-list` network policy (which permits only HTTPS egress), configure `https://` apt sources in the source image.
+    ///
     /// If the group already has a pending, running, or succeeded build for the same name and image digest, Render returns that build. Retrying a failed build starts a new build.
     ///
     ///
@@ -121012,6 +121298,9 @@ public enum Operations {
                                 case _2c4g = "2c-4g"
                                 case _4c8g = "4c-8g"
                                 case _8c16g = "8c-16g"
+                                case _16c32g = "16c-32g"
+                                case _32c64g = "32c-64g"
+                                case _32c128g = "32c-128g"
                             }
                             /// The compute plan for the sandbox. The `starter`, `standard`, and `pro` plans are deprecated.
                             ///
