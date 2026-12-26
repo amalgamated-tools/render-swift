@@ -27,7 +27,7 @@ Add the package to `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/amalgamated-tools/render-swift", from: "0.1.0"),
+    .package(url: "https://github.com/amalgamated-tools/render-swift", .upToNextMinor(from: "0.3.0")),
 ],
 targets: [
     .target(name: "MyApp", dependencies: [
